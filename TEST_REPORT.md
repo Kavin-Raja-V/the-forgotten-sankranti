@@ -29,3 +29,7 @@ A menu sample showed roughly 530 draw calls including the shadow pass. Updating 
 
 No uninterrupted timed human run, auditory quality review, mobile support, multi-browser matrix or minimum GPU certification. Grid reachability does not certify every collision edge. Each test launch has a separate save. The automated harness does not test every wrong answer or wait a full minute for natural expiry.
 
+
+### Hosted release
+
+[GitHub Actions run 52077785529](https://github.com/Kavin-Raja-V/the-forgotten-sankranti/actions/runs/52077785529) built and published commit 62d76f9. On 27 December 2026, the [public site](https://kavin-raja-v.github.io/the-forgotten-sankranti/) returned HTTP 200 without authentication. The Playwright GAME_URL pass loaded the menu, started a new game, skipped the opening, obtained pointer lock, issued movement input and opened the hint. The development interface was absent. No failed HTTP response or uncaught page exception was reported.
