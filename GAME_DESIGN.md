@@ -1,0 +1,16 @@
+# Velugupalli
+One continuous village. The square is a compass across three days. The objects in the world serve as chapter transitions. A repeating motif of slack and tension connects the kite, the well rope and the sluice. Hide late discoveries from the player until the diary.
+
+## Progression
+
+The desktop experience has 36 objective states. A conversation can be advanced or skipped. A puzzle writes its own completion before progressing. The menu preserves a single story save and an independent set of achievements. Clue order is authored so a first-time player always has a clear destination.
+
+- The first day establishes a repeating road, an impossible head count and an empty household. Four memory encounters ask for observation, timing, escape and recall.
+- On the second day a damaged story comes back through seven closed stroke paths. A kite is pulled sideways by wind. Paying out line trades tension for height.
+- A storm changes the village on the third day. Two recorded actions must overlap while the player crosses the bridge. Both echoes retain their last pose and hold until reset. The actor graph replays interpolated frames and activates recorded interactions on the original timestamps.
+- The last sequence revisits the fire, pattern, lamps, wind and flight. Three choices are always available. The fourth depends on all four keepsakes, the tree promise, the collar and twelve letters.
+
+## Failure and recovery
+
+A missed timing window can be retried. The chase restarts at the well. A stroke cannot reuse an edge, and the hint can restart a valid route. R commits a held mechanism or retries a flight. The canal has a sixty-second timer with manual rewind. Resetting without an action preserves existing echoes. The journal, map and pause menu suspend player simulation.
+
