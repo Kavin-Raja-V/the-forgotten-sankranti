@@ -1,3 +1,6 @@
+import { setupMemories, memoryCamera } from "./memories.js";
+import { renderFrame } from "./finish.js";
+import { resources, weatherGround } from "./landscape.js";
 import "@fontsource/noto-serif-telugu/telugu-600.css";
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-600.css";
@@ -41,6 +44,7 @@ let opt = {
   quality: "High",
   scale: 100,
   shadows: true,
+  finishing: true,
   sensitivity: 50,
   volume: 68,
   effects: 72,
@@ -106,7 +110,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => ($("#toast").textContent = ""), 3900);
 }
 function save() {
-  write("save", { ...s, pos: pos.toArray(), yaw, pitch });
+  write("save", { ...s, pos: pos.toArray(), yaw, pitch, tapes: loop?.tapes });
   record.max = Math.max(record.max, chapter(s.n));
   write("record", record);
 }
@@ -157,7 +161,7 @@ function menu() {
   art.echoes.forEach((a) => (a.visible = false));
   show(
     "menu",
-    `<div class="title"><div class="eyebrow">A village mystery</div><h1 lang="te">మరచిన సంక్రాంతి</h1><h2>The Forgotten Sankranti</h2><div class="tag">Three days. Twelve years. One forgotten promise.</div><nav></nav></div><div class="credit">వెలుగుపల్లి　 ◆　 ANDHRA PRADESH</div>`,
+    `<div class="title"><div class="eyebrow"><img width="38" height="38" alt="" src="./muggu.svg">A village mystery</div><h1 lang="te">మరచిన సంక్రాంతి</h1><h2>The Forgotten Sankranti</h2><div class="tag">Three days. Twelve years. One forgotten promise.</div><nav></nav></div><div class="credit">వెలుగుపల్లి　 ◆　 ANDHRA PRADESH</div>`,
   );
   let data = read("save", null),
     back = () => menu();
@@ -213,6 +217,7 @@ function settings(back) {
     quality: "Graphics preset",
     scale: "Render scale",
     shadows: "Sun shadows",
+    finishing: "Contact shadows & colour grading",
     sensitivity: "Mouse sensitivity",
     volume: "Master volume",
     ambience: "Ambience",
@@ -250,6 +255,7 @@ function settings(back) {
       if (key === "quality") {
         opt.scale = { Low: 55, Medium: 78, High: 100, Ultra: 130 }[el.value];
         opt.shadows = !["Low", "Medium"].includes(el.value);
+        opt.finishing = opt.shadows;
         settings(back);
       }
       adaptive = 1;
@@ -417,7 +423,10 @@ function movie(lines, done) {
           '"></div>',
       );
     if (!s.log.includes(body)) s.log.push(body);
-    sound.tone(227, 0.47, 0.069, 132, true);
+    if (s.end === 3 && i === 2) {
+      sound.tone(860, 0.076, 0.16);
+      setTimeout(() => sound.tone(1083, 0.07, 0.12), 460);
+    } else sound.tone(227, 0.47, 0.069, 132, true);
     buttons($("article"), [
       btn("Continue　E", next),
       btn("Skip　Esc", () => {
@@ -464,7 +473,17 @@ function restore(data) {
   pitch = data.pitch || 0;
   flight = chase = null;
   loop = s.n === 22 ? new Loop() : null;
-  if (loop) pos.set(0, 0, -18);
+  if (loop) {
+    pos.set(0, 0, -18);
+    loop.tapes = (s.tapes || [])
+      .filter(
+        (t) => t.frames?.length > 0 && ["Lever", "Wheel"].includes(t.action),
+      )
+      .slice(0, 2);
+  }
+  delete s.tapes;
+  jump = 0;
+  velocity.set(0, 0, 0);
   play();
 }
 function advance() {
@@ -825,11 +844,13 @@ function action() {
 }
 function resetLoop() {
   if (!loop) return;
+  const recorded = !!loop.hold;
   loop.reset();
   pos.set(0, 0, -18);
   yaw = pitch = 0;
   keys = {};
   velocity.set(0, 0, 0);
+  if (recorded) save();
   sound.bell();
   toast("New loop　·　" + loop.tapes.length + " echoes");
 }
@@ -895,7 +916,10 @@ function events() {
   marker.style.left =
     limit(v.z > 1 ? (v.x < 0 ? 97 : 3) : 50 + 50 * v.x, 4, 96) + "%";
   marker.style.top = limit(v.z > 1 ? 50 : 50 - 50 * v.y, 18, 78) + "%";
-  marker.innerHTML = "◇<span>" + Math.ceil(dist) + " m</span>";
+  if (marker.dataset.distance != Math.ceil(dist)) {
+    marker.dataset.distance = Math.ceil(dist);
+    marker.innerHTML = "◇<span>" + Math.ceil(dist) + " m</span>";
+  }
 }
 function walk(dt) {
   let n = s.n;
@@ -1103,13 +1127,17 @@ function flying(dt) {
 function heads() {
   let n = s.n,
     c = chapter(n);
-  $("#task").innerHTML =
+  let taskHTML =
     "<small>" +
     chapters[c] +
     "</small><b>" +
     (chase != null ? "Escape the shadow　" + chase + " / 3" : tasks[n][2]) +
     "</b>";
-  $("aside").textContent =
+  if ($("#task").dataset.last !== taskHTML) {
+    $("#task").dataset.last = taskHTML;
+    $("#task").innerHTML = taskHTML;
+  }
+  let statusText =
     (loop
       ? "00:" +
         String(Math.ceil(60 - loop.time)).padStart(2, "0") +
@@ -1125,6 +1153,8 @@ function heads() {
           ? s.memories + " / 4 memories"
           : "Tab　Hint　 ·　 M　Map") +
     (opt.fps ? "\n" + Math.round(frameRate) + " FPS" : "");
+  if ($("aside").textContent !== statusText)
+    $("aside").textContent = statusText;
 }
 function look(e) {
   if (mode !== "walk" || flight || (!document.pointerLockElement && !drag))
@@ -1225,7 +1255,7 @@ function frame(now) {
       2.04,
       20.6,
     );
-    cam.lookAt(-2, 3.34, -5);
+    cam.lookAt(-3.67, 3.26, -5);
   }
   if (mode === "movie") {
     let n = s.n;
@@ -1236,9 +1266,6 @@ function frame(now) {
       cam.position.set(2, 1.66, 33.8);
       cam.lookAt(2, 2.12, 30);
       obj.sign[0].visible = false;
-    } else if (n === 9) {
-      cam.position.set(10.92, 2.8, 6.1);
-      cam.lookAt(11, 0.94, 5);
     } else if (n === 16 || n === 17) {
       cam.position.set(-11.4, 6.83, 0);
       cam.lookAt(0, 8, -14);
@@ -1257,12 +1284,6 @@ function frame(now) {
     } else if (n === 3) {
       cam.position.set(-9, 1.62, 8);
       cam.lookAt(-12, 1.78, 3);
-    } else if (n === 19 && sceneLine === 1) {
-      cam.position.set(5, -0.74, -24);
-      cam.lookAt(7, 2, -24);
-    } else if (n === 35 && s.end === 3) {
-      cam.position.set(1, 8 + sceneLine * 3, 22);
-      cam.lookAt(0, 9 + sceneLine * 2, -5);
     } else {
       let [x, z] = tasks[n],
         r = opt.motion ? 0 : 0.22 * Math.sin(t);
@@ -1280,6 +1301,7 @@ function frame(now) {
   art.torch.visible = lantern && !menuView;
   obj.trail.visible = chase != null;
   obj.gate.position.y = loop?.open || s.n >= 23 ? 4.5 : 1.5;
+  weatherGround(s.n >= 20 && s.n < 28);
   art.weather(t, dt, s, menuView, flight);
   if (s.n === 1 && mode === "movie") {
     obj.sign[0].visible = false;
@@ -1287,6 +1309,12 @@ function frame(now) {
   }
   companions(dt);
   updateEffects(t, s, mode, sceneLine, opt, menuView);
+  if (s.n !== 18 || mode !== "movie") {
+    obj.red.position.set(13, 2, -5.7);
+    obj.red.scale.setScalar(1);
+    obj.red.rotation.z = 0;
+  }
+  memoryCamera(mode, s, sceneLine, t, opt.motion);
   // The sun is stationary. Refresh its depth map at a limited rate as actors move.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = lastShadow !== s.n || t - shadowTime > 0.15;
@@ -1294,21 +1322,44 @@ function frame(now) {
     lastShadow = s.n;
     shadowTime = t;
   }
-  renderer.render(scene, cam);
+  renderFrame(opt.finishing);
   requestAnimationFrame(frame);
 }
 async function boot() {
   try {
+    let loaded = 0;
+    const progress = () => {
+      loaded++;
+      $("progress").value = loaded / 30;
+      $("main p").textContent =
+        (loaded < 12
+          ? "Preparing the roads"
+          : loaded < 24
+            ? "Opening the houses"
+            : "Lighting the village") +
+        "　" +
+        Math.round((loaded / 30) * 100) +
+        "%";
+    };
     await Promise.all([
+      resources(progress),
       document.fonts.load('600 36px "Noto Serif Telugu"', "అ"),
-      load((n, total) => {
-        $("progress").value = n / total;
-        $("main p").textContent = "Preparing Velugupalli　" + n + " / " + total;
-      }),
+      load(progress),
     ]);
+    $("main p").textContent = "Building the village";
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
     build();
     art.initWeather();
     initEffects();
+    setupMemories();
+    $("main p").textContent = "Lighting the first morning";
+    cam.position.set(-1, 2, 20.6);
+    cam.lookAt(-2, 3.34, -5);
+    art.weather(0, 0, s, true, false);
+    await renderer.compileAsync(scene, cam);
+    renderFrame(opt.finishing);
     menu();
     if (import.meta.env.DEV)
       window.qa = {
@@ -1322,6 +1373,7 @@ async function boot() {
           return t;
         },
         begin,
+        showScene: () => tell(() => play()),
         restore,
         fresh,
         action,

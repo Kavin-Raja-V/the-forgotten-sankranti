@@ -1,3 +1,4 @@
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import * as T from "three";
 export const V = (...a) => new T.Vector3(...a);
 export const scene = new T.Scene(),
@@ -60,7 +61,10 @@ export async function load(progress) {
     }),
   );
   M.sky = await get("sky");
-  M.wood.color.set(0x885538);
+  M.stills = await l.loadAsync("./memories.png");
+  M.stills.colorSpace = T.SRGBColorSpace;
+  progress(++n, 14);
+  M.wood.color.set(0xe4b087);
   M.tile.color.set(0xd36538);
 }
 const geos = {},
@@ -102,7 +106,7 @@ export function box(x, y, z, w, h, d, m, p) {
   return a;
 }
 export function oval(x, y, z, w, h, d, m, p) {
-  const a = mesh((geos.ball ??= new T.SphereGeometry(1, 12, 9)), m, x, y, z, p);
+  const a = mesh((geos.ball ??= new T.SphereGeometry(1, 10, 7)), m, x, y, z, p);
   a.scale.set(w, h, d);
   return a;
 }
@@ -129,6 +133,11 @@ export function label(s, x, y, z, w, h, bg = "#33251c", fg = "#ffe6a0", p) {
   let map = canvas(768, Math.max(64, (768 * h) / w), (c, W, H) => {
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
+    // Pigment abrasion on hand-painted boards.
+    for (let j = 0; j < 2200; j++) {
+      c.fillStyle = j % 2 ? "#00000012" : "#ffe9a413";
+      c.fillRect((j * 47.24) % W, (j * j * 5.37) % H, (j % 13) + 1, 1.2);
+    }
     c.strokeStyle = fg;
     c.lineWidth = 4;
     c.strokeRect(10, 10, W - 20, H - 20);
@@ -152,13 +161,62 @@ export function label(s, x, y, z, w, h, bg = "#33251c", fg = "#ffe6a0", p) {
     p,
   );
 }
+// Bake scale-dependent UVs and colour into static architecture, then share the PBR shader.
+export function combineMasonry(root) {
+  root.updateMatrixWorld(true);
+  const piles = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh || !o.geometry.attributes.uv || !o.geometry.attributes.normal)
+      return;
+    const m = o.material;
+    if (
+      ![M.lime.map, M.wall.map, M.wood.map, M.stone.map, M.tile.map].includes(
+        m.map,
+      )
+    )
+      return;
+    if (
+      !o.geometry.isBufferGeometry ||
+      (o.geometry.type !== "BoxGeometry" &&
+        o.geometry.attributes.position.count !== 3)
+    )
+      return;
+    const key = m.map.uuid + m.onBeforeCompile.toString();
+    if (!piles.has(key)) piles.set(key, []);
+    piles.get(key).push(o);
+  });
+  for (const list of piles.values()) {
+    const template = list[0].material,
+      material = template.clone();
+    material.color.set(0xffffff);
+    material.vertexColors = true;
+    material.onBeforeCompile = template.onBeforeCompile;
+    const parts = list.map((o) => {
+      let g = o.geometry.clone();
+      g.applyMatrix4(o.matrixWorld);
+      if (!g.index) g.setIndex([0, 1, 2]);
+      const rgb = new T.BufferAttribute(
+        new Float32Array(g.attributes.position.count * 3),
+        3,
+      );
+      for (let j = 0; j < rgb.count; j++) rgb.setXYZ(j, ...o.material.color);
+      g.setAttribute("color", rgb);
+      o.removeFromParent();
+      return g;
+    });
+    mesh(mergeGeometries(parts), material, 0, 0, 0, root);
+    parts.forEach((a) => a.dispose());
+  }
+}
 export function batch(root) {
   root.updateWorldMatrix(true, true);
   let batches = new Map(),
     inv = root.matrixWorld.clone().invert();
   root.traverse((a) => {
     if (a.isMesh) {
-      let k = a.geometry.uuid + a.material.uuid;
+      // Single geometry and shader can share a draw with per-instance tints.
+      const simple = colors.get(a.material.color?.getHex()) === a.material;
+      let k = a.geometry.uuid + (simple ? "solid" : a.material.uuid);
       if (!batches.has(k)) batches.set(k, []);
       batches.get(k).push(a);
     }
@@ -167,8 +225,13 @@ export function batch(root) {
     if (list.length < 2) continue;
     let first = list[0],
       inst = new T.InstancedMesh(first.geometry, first.material, list.length);
-    inst.castShadow = inst.receiveShadow = true;
+    const tinted =
+      colors.get(first.material.color?.getHex()) === first.material;
+    if (tinted) inst.material = mat(0xffffff);
+    inst.castShadow = first.castShadow;
+    inst.receiveShadow = first.receiveShadow;
     list.forEach((o, i) => {
+      if (tinted) inst.setColorAt(i, o.material.color);
       inst.setMatrixAt(i, o.matrixWorld.clone().premultiply(inv));
       o.removeFromParent();
     });

@@ -33,3 +33,11 @@ No uninterrupted timed human run, auditory quality review, mobile support, multi
 ### Hosted release
 
 [GitHub Actions run 52077785529](https://github.com/Kavin-Raja-V/the-forgotten-sankranti/actions/runs/52077785529) built and published commit 62d76f9. On 27 December 2026, the [public site](https://kavin-raja-v.github.io/the-forgotten-sankranti/) returned HTTP 200 without authentication. The Playwright GAME_URL pass loaded the menu, started a new game, skipped the opening, obtained pointer lock, issued movement input and opened the hint. The development interface was absent. No failed HTTP response or uncaught page exception was reported.
+
+## Art revision verification
+
+- Baseline, five intermediate visual passes and final gallery taken with Edge. The comparable captures and performance data are in [VISUAL_REVIEW.md](VISUAL_REVIEW.md). The full gallery also includes the 1920 × 1080 menu and both puzzle types.
+- Corrected the HUD update error found during the third pass and reran the capture. Fixed asynchronous photo textures, a trunk intersecting a roof, overlapping actors and camera obstructions in the well and underwater shots.
+- The cinematic test captured eleven views including the register, accident, officer, Bujji, convergence and final watch. No page or console errors were reported on the completed pass.
+- The development playthrough passed 36 states and four choices after the graphics changes. The loop test now serializes and restores two recordings, advances the clock to 59.99 seconds, crosses expiry, checks that the gate starts closed and then crosses the bridge by simulated movement. This exercises timeout logic without waiting sixty real seconds.
+- Restoring the final checkpoint after a real page reload, changing settings and returning to play passed. The production build and relative-path browser smoke test also passed. The build emitted a large-chunk advisory for Three.js and its loaders. The full static site is approximately 15 MB.

@@ -1,7 +1,20 @@
+import { irrigation, hearth } from "./elements.js";
+import {
+  setupCraft,
+  finishWalls,
+  panelDoor,
+  veranda,
+  interiors,
+  shrine,
+  wellDetails,
+  shadow,
+} from "./craft.js";
+import { crown, ground, thicket, landscape, prop, shade } from "./landscape.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import {
   M,
+  combineMasonry,
   scene,
   V,
   mat,
@@ -52,21 +65,22 @@ const paint = (m, c) => {
 let land, leaf, frond;
 function palm(x, z, h = 10) {
   let p = group(x, 0, z, land);
+  shade(x, z, 1.65, 1.65);
   p.rotation.y = rnd() * 6.28;
   let bend = rnd() * 2.8 - 1.4;
   let prev = V();
   for (let i = 1; i <= 16; i++) {
     let a = i / 16,
       v = V(bend * Math.sin(a * 2), h * a, 0);
-    rod(prev, v, 0.25 - a * 0.12, i % 3 ? 0x75503b : 0x614533, p, 0.88);
+    rod(prev, v, 0.25 - a * 0.12, M.palm, p, 0.88);
     prev = v;
   }
   let head = group(...prev, p);
-  for (let i = 0; i < 17; i++) {
+  for (let i = 0; i < 14; i++) {
     let a = mesh(frond, leaf[i % 4], 0, 0, 0, head);
     a.rotation.order = "YXZ";
     a.rotation.y = i * 2.4;
-    a.rotation.z = i * 0.083 - 0.4;
+    a.rotation.z = i * 0.091 - 0.48;
     a.scale.setScalar(0.7 + rnd() * 0.55);
   }
   for (let i = -1; i < 2; i++)
@@ -80,22 +94,20 @@ function banyan() {
     b.rotation.y = i * 2.4;
     let h = 4 + rnd() * 3,
       r = 2 + rnd() * 4;
-    rod(V(2.9, 0, 0), V(0.62, 1, 0), 0.12, M.wood, b, 4);
-    rod(V(0.62, 0.1, 0), V(0.3, h * 0.64, 0), 0.55, M.wood, b, 0.69);
-    rod(V(0.3, h * 0.6, 0), V(r, h, 0), 0.38, M.wood, b, 0.26);
-    for (let j = 0; j < 19; j++) {
-      oval(
-        r + rnd() * 3 - 1.5,
-        h + 0.22 + rnd() * 1.65,
-        rnd() * 4 - 2,
-        0.71 + rnd() * 0.66,
-        0.36 + rnd() * 0.64,
-        0.7 + rnd() * 0.55,
-        pick([0x384621, 0x516222, 0x677126, 0x283b1e]),
-        b,
-      );
-      if (j < 4)
-        post(r * rnd(), h - 2, rnd() - 0.5, 0.025, 2 + rnd() * 5, M.wood, b);
+    // Leave a clear patch beneath the platform for Chinni and the chest.
+    const length =
+      -Math.sin(b.rotation.y) > 0.46 ? 1.34 : 2.2 + 0.82 * Math.cos(i * 5.57);
+    const joint = V(length * 0.68, 0.19, 0.17 * Math.sin(i));
+    rod(V(length, -0.064, 0), joint, 0.046, M.bark, b, 4);
+    rod(joint, V(0.55, 1.15, 0), 0.184, M.bark, b, 1.97);
+    rod(V(0.62, 0.1, 0), V(0.3, h * 0.64, 0), 0.55, M.bark, b, 0.69);
+    rod(V(0.3, h * 0.6, 0), V(r, h, 0), 0.38, M.bark, b, 0.26);
+    for (let j = 0; j < 4; j++) {
+      const end = V(r + rnd() * 2 - 1, h + 0.5 + rnd(), rnd() * 3 - 1.5);
+      rod(V(r, h, 0), end, 0.105, M.bark, b, 0.21);
+      thicket(b, ...end, 2.6, 7);
+      let len = 0.6 + rnd() * 4;
+      post(end.x, end.y - len * 0.5, end.z, 0.021, len, M.bark, b, 0.38);
     }
   }
   box(0, 3.4, 0, 4, 0.22, 4, M.wood, g);
@@ -104,27 +116,85 @@ function banyan() {
   for (let i of [-1, 1]) post(-3 + i * 0.54, 3, 1, 0.026, 5, ivory, g);
   box(-3, 0.54, 1, 1.25, 0.09, 0.46, M.wood, g);
   box(0, 0.34, 2, 1, 0.65, 0.65, M.wood, g);
-  box(0, 0.65, 2, 1.06, 0.08, 0.72, brass, g);
+  box(0, 0.66, 2, 1.06, 0.115, 0.72, M.wood, g);
+  for (let x of [-0.35, 0.35]) {
+    box(x, 0.38, 2.34, 0.061, 0.67, 0.032, brass, g);
+    box(x, 0.727, 2, 0.061, 0.025, 0.73, brass, g);
+  }
+  box(0, 0.54, 2.355, 0.136, 0.186, 0.033, brass, g);
+  oval(0, 0.54, 2.387, 0.026, 0.036, 0.01, coal, g);
+  for (let j = 0; j < 8; j++)
+    box(1.52, j * 0.36 + 0.38, 1.82, 0.78, 0.09, 0.132, M.wood, g);
+  for (let x of [1.14, 1.9]) post(x, 1.74, 1.82, 0.062, 3.48, M.wood, g);
+  shade(13, -6, 1.33, 1.2);
 }
 function lamp(x, z, g, y = 0) {
-  post(x, y + 0.09, z, 0.24, 0.18, 0x82371c, g, 0.74);
-  post(x, y + 0.19, z, 0.12, 0.08, brass, g, 1.65);
-  oval(x, y + 0.34, z, 0.062, 0.157, 0.06, flame, g);
+  post(x, y + 0.069, z, 0.104, 0.13, 0x8d3a21, g, 1.74, 16);
+  post(x, y + 0.14, z, 0.193, 0.027, brass, g, 1, 16);
+  post(x, y + 0.157, z, 0.166, 0.009, coal, g, 1, 16);
+  oval(x, y + 0.253, z, 0.045, 0.104, 0.049, flame, g).rotation.z = 0.11;
   lights.push([x, y + 0.32, z]);
 }
+let garland, mango, stem;
 function toran(p, width, y, z) {
+  if (!garland) {
+    const floral = canvas(256, 256, (c) => {
+      for (let i = 0; i < 440; i++) {
+        let a = i * 2.4,
+          r = 118 - i * 0.257;
+        c.beginPath();
+        c.fillStyle = pick([
+          "#ffd978",
+          "#ffa713",
+          "#f49a09",
+          "#ffe5a1",
+          "#d77a14",
+        ]);
+        c.ellipse(
+          128 + r * Math.cos(a),
+          128 + r * Math.sin(a),
+          12,
+          6,
+          a + 0.84,
+          0,
+          7,
+        );
+        c.fill();
+      }
+    });
+    garland = [0xffb54c, 0xde3928, 0xffed93].map((color) =>
+      mat(color, { map: floral, alphaTest: 0.4, side: T.DoubleSide }),
+    );
+    mango = new T.BufferGeometry();
+    mango.setAttribute(
+      "position",
+      new T.Float32BufferAttribute(
+        [
+          0, 0, 0, -0.052, -0.14, 0, 0, -0.35, 0.023, 0.052, -0.14, 0, 0, -0.14,
+          0.034,
+        ],
+        3,
+      ),
+    );
+    mango.setIndex([0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4]);
+    mango.computeVertexNormals();
+  }
+  stem ??= new T.PlaneGeometry(0.212, 0.212);
   for (let j = 0; j < width * 6; j++) {
-    let x = j / 6 - width / 2,
-      b = y - 0.27 * Math.abs(Math.sin((x * Math.PI * 2) / width));
-    oval(x, b, z, 0.103, 0.112, 0.092, j % 4 ? 0xf59316 : red, p);
-    oval(x, b - 0.18, z, 0.056, 0.2, 0.028, 0x4c711a, p).rotation.z =
-      0.38 * Math.cos(j);
+    let x = (j + 0.5) / 6 - width * 0.5,
+      b = y - 0.26 * Math.abs(Math.sin((2 * Math.PI * x) / width));
+    let f = mesh(stem, garland[j % 5 === 0 ? 1 : j % 3 ? 0 : 2], x, b, z, p);
+    f.rotation.z = j * 1.33;
+    const a = mesh(mango, 0x446822, x, b, z - 0.034, p);
+    a.rotation.z = 0.35 * Math.cos(j * 7.25);
+    a.scale.y = 0.75 + 0.49 * rnd();
   }
 }
 function house(x, z, c, sign, angle = 0) {
   const p = group(x, 0, z, land);
   p.rotation.y = angle;
-  const wall = paint(M.wall, c),
+  shade(x, z, angle ? 6 : 7, angle ? 7 : 6, 0.95);
+  const wall = finishWalls(paint(M.lime, c)),
     trim = paint(M.wall, 0x99371e);
   function solid(a, b, w, d, h = 3.4, y = h / 2, m = wall) {
     box(a, y, b, w, h, d, m, p);
@@ -178,7 +248,24 @@ function house(x, z, c, sign, angle = 0) {
       ),
     );
     gable.computeVertexNormals();
-    mesh(gable, mat(c), 0, 0, 0, side);
+    gable.setAttribute(
+      "uv",
+      new T.Float32BufferAttribute([0, 0, 2, 0, 1, 0.6], 2),
+    );
+    mesh(gable, wall, 0, 0, 0, side);
+    for (let j of [-1, 1])
+      rod(V(0, 4.9, 0.05), V(j * 3.62, 3.44, 0.05), 0.094, M.wood, side);
+    for (let j = -2; j <= 2; j++)
+      box(
+        0.152 * j,
+        3.91,
+        0.053,
+        0.074,
+        0.44 - 0.06 * Math.abs(j),
+        0.05,
+        coal,
+        side,
+      );
     for (let a of [-1.54, 1.54]) {
       box(a, 1.86, 0, 1.32, 1.6, 0.12, M.wood, side);
       box(a, 1.86, 0.08, 1.16, 1.45, 0.08, coal, side);
@@ -202,14 +289,16 @@ function house(x, z, c, sign, angle = 0) {
       "#982719",
       p,
     ).rotation.y = -Math.PI / 2;
-    for (let i = -1; i <= 1; i++) {
-      let a = i * 2.1;
-      box(a, 0.98, -0.5, 1.65, 0.12, 0.87, M.wood, p);
-      for (let s of [-1, 1])
-        box(a + s * 0.69, 0.57, -0.5, 0.14, 0.82, 0.74, M.wood, p);
-      box(a, 1.07, -0.5, 0.42, 0.06, 0.29, red, p);
-    }
+    if (x === -13)
+      for (let i = -1; i <= 1; i++) {
+        let a = i * 2.1;
+        box(a, 0.98, -0.5, 1.65, 0.12, 0.87, M.wood, p);
+        for (let s of [-1, 1])
+          box(a + s * 0.69, 0.57, -0.5, 0.14, 0.82, 0.74, M.wood, p);
+        box(a, 1.07, -0.5, 0.42, 0.06, 0.29, red, p);
+      }
   }
+  veranda(p, sign);
   return p;
 }
 function temple() {
@@ -233,69 +322,15 @@ function temple() {
         );
     }
   box(0, 4, 0, 8, 0.54, 6.6, M.stone, p);
-  for (let i = 0; i < 7; i++) {
-    let y = 4.5 + i * 1.03,
-      w = 7 - i * 0.76;
-    box(0, y, 0, w, 1, w * 0.72, paint(M.wall, i % 2 ? 0xffcc8a : 0xffedbf), p);
-    for (let s of [-1, 1]) {
-      box(
-        0,
-        y + s * 0.43,
-        0,
-        w + 0.5,
-        0.16,
-        w * 0.72 + 0.52,
-        s > 0 ? red : brass,
-        p,
-      );
-      for (let j = -4; j <= 4; j++) {
-        let a = (j * w) / 9;
-        post(a, y, w * 0.36 * s, 0.13, 0.68, j % 2 ? red : brass, p, 0.6);
-        oval(a, y + 0.29, w * 0.36 * s, 0.17, 0.19, 0.18, ivory, p);
-      }
-    }
-  }
-  for (let i = -2; i <= 2; i++) {
-    post(i * 0.54, 11.86, 0, 0.21, 0.95, brass, p, 0.05);
-    oval(i * 0.54, 11.55, 0, 0.23, 0.24, 0.24, brass, p);
-  }
+  shrine(p);
   post(0, 3.37, 2.37, 0.038, 1.1, brass, p);
-  post(0, 2.73, 2.37, 0.39, 0.53, brass, p, 0.47);
+
   oval(0, 2.41, 2.37, 0.09, 0.11, 0.09, brass, p);
   for (let s of [-1, 1])
     for (let i = 0; i < 10; i++) lamp(s * (3 + i * 0.2), -10 + i * 0.94, land);
 }
 function canal() {
-  let water = mat(0x508f92, {
-    roughness: 0.2,
-    metalness: 0.13,
-    envMap: M.sky,
-    envMapIntensity: 0.52,
-  });
-  water.onBeforeCompile = (s) => {
-    s.uniforms.time = clock;
-    s.vertexShader =
-      "uniform float time;\n" +
-      s.vertexShader.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\n transformed.z+=.043*sin(position.x*3.+time)*cos(position.y*5.+time);",
-      );
-    s.fragmentShader =
-      "uniform float time;\n" +
-      s.fragmentShader.replace(
-        "#include <normal_fragment_maps>",
-        "#include <normal_fragment_maps>\n normal=normalize(normal+vec3(.07*sin(vViewPosition.x*8.+time),.11*cos(vViewPosition.z*15.+time+sin(vViewPosition.x*5.)),.06));",
-      );
-  };
-  let river = mesh(
-    new T.PlaneGeometry(150, 6, 320, 40),
-    water,
-    0,
-    -0.25,
-    -24,
-    land,
-  );
-  river.rotation.x = -Math.PI / 2;
+  irrigation(land);
   for (let s of [-1, 1]) {
     block(s * 16, -24, 28, 6);
     box(0, -0.42, -24 + 3.16 * s, 100, 1, 0.36, M.stone, land);
@@ -311,9 +346,22 @@ function canal() {
     post(5.6 + i * 1.6, 0.7, -23, 0.19, 3.4, M.stone, land);
   obj.lever = group(8, 0.67, -19.8);
   post(0, -0.38, 0, 0.24, 0.9, M.stone, obj.lever);
+  for (let j = 0; j < 4; j++)
+    post(0, -0.47 + j * 0.13, 0, 0.242, 0.026, brass, obj.lever);
+  box(0, 0.033, 0, 0.57, 0.144, 0.48, M.wood, obj.lever);
   obj.handle = group(0, 0, 0, obj.lever);
-  post(0, 0.41, 0, 0.052, 0.9, brass, obj.handle);
-  oval(0, 0.92, 0, 0.143, 0.14, 0.14, red, obj.handle);
+  post(0, 0.41, 0, 0.041, 0.9, mat(0x685a48, { metalness: 0.7 }), obj.handle);
+  post(0, 0.775, 0, 0.072, 0.062, brass, obj.handle);
+  oval(
+    0,
+    0.92,
+    0,
+    0.094,
+    0.17,
+    0.094,
+    mat(0xbe3319, { metalness: 0.42, roughness: 0.34 }),
+    obj.handle,
+  );
   post(-7, 0.61, -19.8, 0.18, 1.42, M.stone, land);
   let wheel = (obj.wheel = group(-7, 1.24, -19.5));
   mesh(new T.TorusGeometry(0.63, 0.077, 10, 36), red, 0, 0, 0, wheel);
@@ -370,8 +418,8 @@ export function kite(color, p = scene) {
   return g;
 }
 function festivities() {
-  for (let z of [19, 9, -4]) {
-    let y = 6 + rnd() * 2;
+  for (let z of [18, 9, -4]) {
+    let y = z === 18 ? 9.4 : z === 9 ? 8.6 : 6.81;
     for (let s of [-1, 1]) post(s * 8, y / 2, z, 0.083, y, M.wood, land);
     let at = (x) => V(x, y - 2 + 2 * (x / 8) ** 2, z);
     for (let i = -16; i < 16; i++) {
@@ -389,8 +437,9 @@ function festivities() {
         0.01,
         3,
       );
-      flag.rotation.z = Math.PI;
+      flag.rotation.z = Math.PI + 0.12 * Math.sin(i);
       flag.scale.z = 0.033;
+      flag.position.y += (b.y - a.y) * 0.5;
       oval(...a, 0.048, 0.068, 0.05, flame, land);
     }
   }
@@ -424,11 +473,25 @@ function festivities() {
       c.rotate(0.26);
     }
   });
-  let rm = mat("white", { map: rug, transparent: true, depthWrite: false });
+  let rm = mat(0xfff3dd, {
+    map: rug,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.88,
+  });
+  rm.onBeforeCompile = (s) => {
+    s.uniforms.grain = { value: M.soil.map };
+    s.fragmentShader =
+      "uniform sampler2D grain;\n" +
+      s.fragmentShader.replace(
+        "#include <map_fragment>",
+        "#include <map_fragment>\n diffuseColor.a*=.59+.71*texture2D(grain,vMapUv*2.14).r;",
+      );
+  };
   for (let [x, z, r] of [
     [0, 5, 5],
     [-12, 5.9, 3.3],
-    [11, 6, 3],
+    [10, 7.4, 2.35],
     [-6, 13, 3],
     [6, 13, 3],
   ])
@@ -439,8 +502,8 @@ function festivities() {
     rod(
       V(1.15 * Math.sin(a), 0.08, 1.15 * Math.cos(a)),
       V(0.12 * Math.cos(a), 1.32 + rnd() * 0.39, 0.11 * Math.sin(a)),
-      0.135,
-      M.wood,
+      0.094,
+      M.bark,
       land,
     );
     if (i % 2 === 0) lamp(2.01 * Math.sin(a), 2.01 * Math.cos(a), land);
@@ -458,15 +521,31 @@ function festivities() {
     fragmentShader: `uniform float time,blue; varying vec2 v;
  float noise(vec2 p){vec2 f=fract(p);f=f*f*(3.-2.*f);vec2 i=floor(p);vec4 a=fract(sin(dot(i,vec2(127.1,311.7))+vec4(0.,127.1,311.7,438.8))*43758.54);return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);}
  void main(){vec2 p=vec2(v.x*6.,v.y*3.-time*2.);float n=noise(p)*.58+noise(p*2.3)*.29+noise(p*5.)*.13;float heat=1.23-v.y-abs(v.x-.5)*1.9+(n-.5)*1.23;
- vec3 col=mix(vec3(1.,.21,.02),vec3(.1,.49,1.),blue)+vec3(.65,.86,.33)*smoothstep(.45,.97,heat);gl_FragColor=vec4(col,smoothstep(.23,.65,heat)*smoothstep(0.,.24,v.y)*.77);}`,
+ vec3 col=mix(vec3(2.9,.44,.012),vec3(.012,.55,1.96),blue)+vec3(1.2,.56,.13)*smoothstep(.45,.97,heat);gl_FragColor=vec4(col,smoothstep(.23,.65,heat)*smoothstep(0.,.17,v.y)*.41);}`,
   });
-  for (let i = 0; i < 4; i++) {
-    let f = mesh(new T.PlaneGeometry(2.45, 3.45), fireMat, 0, 1.8, 0, fire);
-    f.rotation.y = i * 0.785;
+  for (let i = 0; i < 3; i++) {
+    let f = mesh(new T.PlaneGeometry(3.35, 3.68), fireMat, 0, 1.8, 0, fire);
+    f.rotation.y = i * 1.047;
     f.castShadow = false;
   }
+  for (let j = 0; j < 12; j++) {
+    const a = (j * Math.PI) / 6;
+    let flame = mesh(
+      new T.PlaneGeometry(1.38, 1.67 + rnd() * 0.97),
+      fireMat,
+      0.69 * Math.sin(a),
+      1.14,
+      0.69 * Math.cos(a),
+      fire,
+    );
+    flame.rotation.order = "YXZ";
+    flame.rotation.y = a;
+    flame.rotation.x = -0.31;
+    flame.castShadow = false;
+  }
   obj.fireMat = fireMat;
-  obj.aura = halo(0xff9a30, 8, fire, 0, 1.67, 0);
+  hearth(obj);
+  obj.aura = halo(0xff9a30, 4.5, fire, 0, 1.67, 0);
   obj.light = new T.PointLight(0xff6612, 39, 12);
   obj.light.position.y = 2.3;
   fire.add(obj.light);
@@ -547,6 +626,7 @@ function details() {
     [6, 11],
     [-6, 11],
   ]) {
+    shade(x, z, 0.91, 0.83, 0.72);
     let chair = group(x, 0, z, land);
     chair.rotation.y = x > 0 ? -1 : 1;
     box(0, 0.53, 0, 0.69, 0.092, 0.64, M.wood, chair);
@@ -603,52 +683,21 @@ function details() {
     mesh(new T.TorusGeometry(0.86, 0.055, 8, 32), flame, x, 1, z, obj.trail);
   }
   obj.way = group(-1.2, 0.02, 35.9);
-  for (let j = 0; j < 11; j++) {
-    let p = oval(
-      -0.45 * j,
-      0.003,
-      0.32 * Math.sin(j),
-      0.62,
-      0.01,
-      0.48,
-      0x332722,
-      obj.way,
-    );
-    p.rotation.y = j;
-  }
-  for (let i = 0; i < 22; i++) {
-    let x = -1.5 - i * 0.16;
-    rod(V(x, 0.03, 0.4), V(x - 0.61, 0.025, 1.15), 0.028, 0x34251d, obj.way);
+  obj.way.scale.set(0.8, 0.5, 0.65);
+  const trace = shadow(-1.6, 0.013, 0, 7.5, 2.35, obj.way);
+  trace.rotation.z = 0.27;
+  for (let i = 0; i < 7; i++) {
+    let v = shadow(-2.8, 0.016, i * 0.21 - 0.46, 5, 0.38, obj.way);
+    v.rotation.z = i * 0.19 - 0.38;
   }
 }
 export function build() {
   land = group();
+  setupCraft();
   M.sky.mapping = T.EquirectangularReflectionMapping;
-  let points = [],
-    widths = [];
-  for (let i = 0; i <= 106; i++) {
-    let t = i / 106;
-    points.push([4.35 * t, 4.8 * t - 6.1 * t * t, 0]);
-    widths.push(
-      (i % 2 ? 0.49 + rnd() * 0.13 : 0.11 + rnd() * 0.14) *
-        Math.sin(Math.PI * t) ** 0.6,
-    );
-  }
-  frond = ribbon(points, widths);
-  leaf = [0x49621c, 0x698132, 0x39582b, 0x9a9b35].map((c) =>
-    wind(mat(c, { side: T.DoubleSide }), 0.031),
-  );
-  box(0, -0.52, 30, 180, 1, 102, M.grass, land);
-  box(0, -0.52, -67, 180, 1, 80, M.grass, land);
-  for (let [x, z, w, d] of [
-    [0, 20, 9, 50],
-    [0, -3, 37, 14],
-    [0, -12, 10, 18],
-    [0, 4, 29, 7],
-    [0, -30, 10, 6],
-    [0, -18, 23, 6],
-  ])
-    box(x, -0.1 + rnd() * 0.009, z, w, 0.2, d, M.earth, land);
+  [frond, leaf] = crown();
+  scene.environment = M.sky;
+  scene.environmentIntensity = 0.37;
   canal();
   temple();
   banyan();
@@ -668,7 +717,12 @@ export function build() {
     school,
   );
   box(0, 1.14, -0.53, 0.67, 0.08, 0.49, ivory, school);
-  box(1.03, 1.43, -0.52, 0.12, 0.84, 0.08, 0xdb9c58, school).rotation.z = 0.32;
+  let bat = group(1.23, 1.085, -0.51, school);
+  bat.rotation.y = 0.42;
+  box(0, 0, 0, 0.59, 0.056, 0.152, 0xd6994b, bat);
+  post(-0.41, 0, 0, 0.034, 0.234, 0x351f19, bat).rotation.z = 1.57;
+  for (let j = 0; j < 4; j++)
+    box(-0.21 + j * 0.04, 0.033, 0, 0.021, 0.012, 0.128, red, bat);
   let tv = group(0, 0, -2, home);
   box(0, 1.32, 0, 2.14, 1.59, 1, M.wood, tv);
   box(0, 1.35, 0.54, 1.81, 1.23, 0.14, coal, tv);
@@ -685,23 +739,31 @@ export function build() {
   );
   for (let i of [-1, 1])
     rod(V(0, 2.1, 0), V(i * 0.56, 2.84, 0), 0.015, coal, tv);
-  let tape = new T.TextureLoader().load("./memories.png");
+  let tape = M.stills.clone();
   tape.colorSpace = T.SRGBColorSpace;
   tape.repeat.set(0.496, 0.496);
   tape.offset.set(0.002, 0.002);
   obj.screen.material = new T.MeshBasicMaterial({ map: tape });
   obj.door = group(-12.85, 0.22, 3.13);
   box(0.85, 1.21, 0, 1.69, 2.42, 0.14, M.wood, obj.door);
-  oval(1.44, 1.22, 0.12, 0.09, 0.09, 0.09, brass, obj.door);
-  for (let i = 0; i < 4; i++) {
-    oval(-2.7 + i * 0.21, 0.52, 1, 0.22, 0.28, 0.22, brass, home);
-    post(-2.7 + i * 0.21, 0.79, 1, 0.11, 0.15, brass, home, 1.3);
-  }
+  panelDoor(obj.door, 0.85, 1.21, 0.092);
+  interiors(home, school, obj);
+  oval(1.44, 1.22, 0.225, 0.09, 0.09, 0.09, brass, obj.door);
+  prop("brass_pot_01", home, -2.7, 0.22, 0.31, 0.49);
+  prop("bananas", home, 2.42, 0.81, 1.5, 0.22);
+  prop("potted_plant_01", home, 3.14, 0.22, 3.9, 0.94);
+  prop("potted_plant_01", school, -2.9, 0.22, 3.9, 0.82);
   box(2.38, 0.68, 1.45, 1.38, 0.15, 2.25, M.wood, home);
   for (let i = 0; i < 3; i++)
     oval(2.36, 0.78, 0.8 + i * 0.65, 0.58, 0.02, 0.29, 0x487322, home);
-  for (let i = 0; i < 3; i++)
-    box(0, 3.06, 0, 2.08, 0.03, 0.17, M.wood, home).rotation.y = i * 2.094;
+  obj.fan = group(-12, 3.02, 0);
+  post(0, 0.244, 0, 0.039, 0.55, brass, obj.fan);
+  post(0, 0, 0, 0.163, 0.123, brass, obj.fan);
+  for (let i = 0; i < 3; i++) {
+    let a = group(0, 0, 0, obj.fan);
+    a.rotation.y = i * 2.094;
+    box(0.619, 0, 0, 1.05, 0.038, 0.16, M.wood, a);
+  }
   for (let s of [-1, 1])
     for (let i = 0; i < 5; i++)
       house(
@@ -713,29 +775,16 @@ export function build() {
       );
   house(11, 12, 0xffebbc);
   house(-11, 12, 0xe18d61);
-  for (let i = 0; i < 75; i++)
-    palm(pick([-1, 1]) * (18 + rnd() * 34), rnd() * 79 - 40, 7 + rnd() * 9);
+  for (let i = 0; i < 49; i++)
+    palm(pick([-1, 1]) * (27 + rnd() * 28), rnd() * 79 - 40, 7 + rnd() * 9);
   for (let s of [-1, 1])
-    for (let i = 0; i < 8; i++)
-      palm(s * (5 + rnd() * 5), 41 - i * 4.22, 7 + rnd() * 6);
+    for (let i = 0; i < 7; i++) {
+      const x = 5 + rnd() * 5;
+      if (i === 4 && s > 0) continue;
+      palm(s * x, 41 - i * 3.9, 8 + rnd() * 5);
+    }
   for (let x = -36; x <= 36; x += 5) palm(x, -35 - rnd() * 6, 9 + rnd() * 8);
-  for (let i = 0; i < 15300; i++) {
-    let x = (5 + rnd() * 26) * pick([-1, 1]),
-      z = 18 + rnd() * 28;
-    if (Math.abs(x - 12) < 2.5 && Math.abs(z - 23) < 2.5) continue;
-    let blade = post(
-      x,
-      0.43,
-      z,
-      0.033,
-      0.92 + rnd() * 0.66,
-      pick([0x65751f, 0x97a427, 0xb9a43b]),
-      land,
-      0.01,
-      3,
-    );
-    blade.rotation.z = rnd() - 0.5;
-  }
+  landscape(land);
   for (let s of [-1, 1])
     for (let j = 0; j < 8; j++) {
       let x = s * (5.4 + rnd()),
@@ -760,12 +809,20 @@ export function build() {
       land,
     ).rotation.y = -a;
   }
-  post(11, 0.77, 5, 1.14, 0.02, 0x12242f, land);
+  post(
+    11,
+    0.77,
+    5,
+    1.14,
+    0.02,
+    mat(0x152f38, { metalness: 0.36, roughness: 0.11, envMap: M.sky }),
+    land,
+  );
   block(11, 5, 2.4, 2.4);
   for (let s of [-1, 1]) post(11 + 1.31 * s, 1.56, 5, 0.094, 3.1, M.wood, land);
   box(11, 3, 5, 3.2, 0.15, 0.17, M.wood, land);
-  post(11, 2.12, 5, 0.018, 1.78, ivory, land);
-  post(11, 1.19, 5, 0.23, 0.39, brass, land, 1.16);
+  post(10.77, 2.16, 5, 0.018, 1.5, ivory, land);
+  wellDetails(land);
   for (let s of [-1, 1]) post(2 + s * 1.8, 1.47, 30, 0.099, 3, M.wood, land);
   obj.sign = [1247, 1248].map((n) =>
     label(
@@ -780,7 +837,7 @@ export function build() {
     ),
   );
   block(2, 30, 4, 0.15);
-  obj.car = group(-3, 0, 34);
+  obj.car = group(-3, -0.012, 34);
   let car = obj.car,
     steel = mat(0xa5a49b, { metalness: 0.68, roughness: 0.28, envMap: M.sky }),
     body = mat(0x305563, { metalness: 0.32, roughness: 0.39, envMap: M.sky }),
@@ -834,6 +891,7 @@ export function build() {
     }
   }
   label("AP 37  0417", 0, 0.76, 2.23, 0.7, 0.175, "white", "#101722", car);
+  shadow(0, 0.019, 0, 3.5, 6, car);
   batch(car);
   for (let [i, [x, z]] of [
     [10, -6],
@@ -860,5 +918,7 @@ export function build() {
   }
   obj.red = kite(0xe51816);
   obj.red.position.set(13, 2, -5.7);
+  ground(land, lights);
+  combineMasonry(land);
   batch(land);
 }

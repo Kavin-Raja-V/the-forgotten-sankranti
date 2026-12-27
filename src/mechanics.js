@@ -13,6 +13,8 @@ export class Loop {
         at: this.timeHeld,
       });
     }
+    this.open = false;
+    this.active = new Set();
     this.hold = "";
     this.frames = [];
     this.time = 0;
@@ -26,8 +28,14 @@ export class Loop {
     this.frames.push([this.time, p.x, p.z, yaw, pitch, this.hold, p.y]);
     this.active = new Set([this.hold]);
     this.tapes.forEach(({ frames, action, at }, i) => {
-      let j = frames.findIndex((a) => a[0] >= this.time);
-      if (j < 0) j = frames.length - 1;
+      // Time is monotone within a take. A binary lookup bounds replay cost on fast displays.
+      let low = 0,
+        j = frames.length - 1;
+      while (low < j) {
+        let mid = (low + j) >> 1;
+        if (frames[mid][0] < this.time) low = mid + 1;
+        else j = mid;
+      }
       let b = frames[j],
         a = frames[Math.max(0, j - 1)];
       let f = Math.min(1, Math.max(0, (this.time - a[0]) / (b[0] - a[0] || 1))),

@@ -24,5 +24,23 @@ All rows below use the [Poly Haven CC0 license](https://polyhaven.com/license). 
 
 ## Project artwork
 
-The story and requested Telugu lines come from the supplied game brief. OpenAI image generation produced the four fictional stills in `public/memories.png`. The game selects quadrants of this sheet for memories and the TV. Environment models, kites, characters, shaders and designs are constructed in JavaScript. Web Audio synthesizes the environmental and interaction sounds. No recorded soundtrack, dialogue or external models are included. The screenshots are captures of the running game.
+The story and requested Telugu lines come from the supplied game brief. OpenAI image generation produced the four fictional stills in `public/memories.png`. The game selects quadrants of this sheet for memories and the TV. Environment models, kites, characters, shaders and designs are constructed in JavaScript. Web Audio synthesizes the environmental and interaction sounds. No recorded soundtrack or spoken dialogue is included. The additional prop models are credited below. The screenshots are captures of the running game.
+
+
+## Village art revision
+
+The following [Poly Haven CC0](https://polyhaven.com/license) assets need no attribution. Downloaded the glTF sources and texture maps through the Poly Haven API. The model files were welded and simplified with glTF Transform and Meshoptimizer. The maps were converted with Sharp. The preparation tools are not part of the browser build.
+
+| Source | Creator | Shipped file under public/ |
+| --- | --- | --- |
+| [Brass Pot 01](https://polyhaven.com/a/brass_pot_01) | Rico Cilliers | brass_pot_01.glb |
+| [Planter Pot Clay](https://polyhaven.com/a/planter_pot_clay) | Amal Kumar | planter_pot_clay.glb |
+| [Potted Plant 01](https://polyhaven.com/a/potted_plant_01) | Rico Cilliers | potted_plant_01.glb |
+| [Bananas](https://polyhaven.com/a/bananas) | Alexander Shulha | bananas.glb |
+| [Palm Bark](https://polyhaven.com/a/palm_bark) | Charlotte Baglioni | palm_bark |
+| [Bark Brown 01](https://polyhaven.com/a/bark_brown_01) | Rob Tuytel | bark_brown_01 |
+| [Sandy Gravel](https://polyhaven.com/a/sandy_gravel) | Charlotte Baglioni | sandy_gravel |
+| [Worn Cracked Plaster](https://polyhaven.com/a/worn_cracked_plaster) | Amal Kumar | worn_cracked_plaster |
+
+The last four rows use the suffixes `_Diffuse.webp`, `_nor_gl.webp` and `_Rough.webp`. Apply sRGB to diffuse only. Water, GLTFLoader and BufferGeometryUtils use the bundled Three.js MIT license. The muggu vector, cloth, leaves, garlands, water normals and contact shading are original procedural project artwork.
 

@@ -114,6 +114,14 @@ export async function playStory() {
       expect(state().loop.hold === "Wheel", "wheel input");
       let right = state().pos.x;
       qa.resetLoop();
+      qa.restore(JSON.parse(localStorage.getItem("velu.save")));
+      expect(state().loop.tapes.length === 2, "Recordings lost on reload");
+      state().loop.time = 59.99;
+      qa.step(0.02);
+      expect(
+        state().loop.time === 0 && !state().loop.open,
+        "Automatic reset failed",
+      );
       qa.step(0.07);
       expect(!state().loop.open, "premature opening");
       travel("KeyW", 209);

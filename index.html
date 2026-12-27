@@ -3,18 +3,34 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><link rel="icon" href="data:," /><title>
+  /><link rel="icon" href="./muggu.svg" /><title>
     The Forgotten Sankranti • మరచిన సంక్రాంతి
   </title>
+  <style>
+    body {
+      background: #101722;
+      margin: 0;
+    }
+    .loading {
+      display: grid;
+      place-items: center;
+      position: fixed;
+      inset: 0;
+      color: #efc77e;
+      text-align: center;
+    }
+  </style>
   <body>
     <div id="view"></div>
     <div id="shade"></div>
-    <main id="panel">
-      <section>
-        VELUGUPALLI
-        <p>Gathering memories…</p>
-        <progress></progress>
-      </section>
+    <main id="panel" class="loading">
+      <div class="loader">
+        <img width="112" height="112" src="./muggu.svg" alt="" />
+        <div>Velugupalli</div>
+        <p>Preparing the village</p>
+        <progress value="0"></progress>
+        <small>Bhogi　 ✦　 Makara Sankranti　 ✦　 Kanuma</small>
+      </div>
     </main>
     <div id="hud" hidden>
       <div id="task"></div>

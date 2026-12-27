@@ -390,3 +390,183 @@ meter {
 #bead {
   transform: translateX(-50%);
 }
+
+/* A thin rice-flour rosette ties together the title, transitions and journal. */
+main.loading {
+  display: grid;
+  background: radial-gradient(ellipse at 50% 45%, #26394b, #0a101b 80%);
+  color: var(--gold);
+}
+.loader {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+.loader img {
+  animation: breathe 2.7s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.57;
+    transform: scale(0.925);
+  }
+}
+.loader div {
+  font: 500 clamp(34px, 4.2vw, 82px) var(--serif);
+  letter-spacing: 0.08em;
+}
+.loader p {
+  font: 13px Arial;
+  letter-spacing: 0.17em;
+  margin: 0;
+  color: #e7dac6;
+}
+.loader small {
+  position: fixed;
+  bottom: 7vh;
+  letter-spacing: 0.21em;
+}
+progress {
+  height: 2px;
+  width: min(36vw, 350px);
+  appearance: none;
+  border: 0;
+}
+progress::-webkit-progress-bar {
+  background: #ffffff21;
+}
+progress::-webkit-progress-value {
+  background: var(--gold);
+  transition: width 0.2s;
+}
+#view {
+  filter: contrast(1.035) saturate(0.94);
+}
+#shade {
+  background: radial-gradient(ellipse, transparent 56%, #09132447);
+}
+main.menu {
+  background:
+    linear-gradient(
+      90deg,
+      #080f1beb 0%,
+      #0c1523d6 22%,
+      #10172283 39%,
+      transparent 65%
+    ),
+    linear-gradient(0deg, #08111cbc, transparent 26%);
+}
+.eyebrow {
+  letter-spacing: 0.28em;
+  gap: 13px;
+}
+.eyebrow:before {
+  display: none;
+}
+h1 {
+  margin-top: 3.8vh;
+}
+nav button:before {
+  border-color: #f7d89882;
+}
+nav button:focus-visible {
+  outline: 1px solid #d5ab6180;
+  outline-offset: 4px;
+}
+nav button:first-child {
+  padding-right: 23px;
+}
+nav button:first-child:after {
+  content: "";
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, #eabb6a, transparent);
+}
+.credit {
+  font:
+    600 12px "Noto Serif Telugu",
+    Arial,
+    sans-serif;
+  letter-spacing: 0.15em;
+  color: #ffe8bd;
+}
+section {
+  background: radial-gradient(ellipse at top, #203446f5, #0b121efa), #101722;
+  outline: 1px solid #d5ab6130;
+  outline-offset: -7px;
+}
+section > small:first-child:before,
+section > small:first-child:after {
+  display: inline-block;
+  content: "";
+  height: 1px;
+  width: 24px;
+  background: #eabc7088;
+  vertical-align: middle;
+  margin: 0 10px;
+}
+#hud {
+  background: linear-gradient(#0b101c54, transparent 18%);
+}
+#task,
+aside {
+  background: linear-gradient(90deg, #091523c9, #0a122066 75%, transparent);
+  padding: 9px 38px 11px 15px;
+}
+aside {
+  background: linear-gradient(-90deg, #0a1220ac, transparent);
+  padding: 8px 16px 10px 36px;
+}
+#task {
+  border: 0;
+}
+#task:before {
+  content: "";
+  position: absolute;
+  width: 1px;
+  background: linear-gradient(transparent, #ebbd74 23% 77%, transparent);
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+#task:after {
+  content: "";
+  position: absolute;
+  background: #ebbd74;
+  width: 6px;
+  height: 6px;
+  left: -2.5px;
+  top: 45%;
+  transform: rotate(45deg);
+}
+#task b {
+  font-weight: 600;
+  text-shadow: 0 2px 3px #000;
+}
+#marker {
+  font-size: 25px;
+}
+#marker span {
+  padding-top: 3px;
+  font-size: 12px;
+}
+footer,
+#toast {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #0b1422dd 15% 85%,
+    transparent
+  );
+  border: none;
+  padding: 12px 48px;
+  font: 600 21px var(--serif);
+}
+#toast {
+  font: 600 14px/1.6 Arial;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}

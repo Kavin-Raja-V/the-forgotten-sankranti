@@ -52,7 +52,11 @@ npm run build
 npm run preview
 npm test
 npm run test:production
+node tests/visual.mjs after
+node tests/cinematics.mjs
 ```
+
+The two screenshot scripts write the visual regression gallery and cinematic camera checks. [Compare the original and revised village](VISUAL_REVIEW.md).
 
 The browser tests launch installed Microsoft Edge through Playwright. Set the BROWSER environment variable to chrome to use installed Chrome. The tests start their own servers. Set GALLERY to 1 for the extended development screenshot pass. Use [the test report](TEST_REPORT.md) to distinguish simulated progression from real-time play.
 
@@ -79,7 +83,10 @@ flowchart LR
 | src/mechanics.js | Stroke validation, flight physics, timed recording and replay |
 | src/art.js, src/world.js | Materials, meshes, instancing and collision bounds |
 | src/routes.js | Line of sight and navigation grid |
-| src/atmosphere.js, src/effects.js | Actors, sky, weather and contextual effects |
+| src/landscape.js, src/craft.js | Terrain materials, foliage, model loading, carpentry and architectural details |
+| src/actors.js, src/atmosphere.js | People, companion animation, sky and weather |
+| src/finish.js, src/elements.js | Contact shadows, colour grading, canal reflections and smoke |
+| src/memories.js, src/effects.js | Cutscene staging, character reveals and memory effects |
 | src/sound.js, src/style.css | Audio and interface |
 | public/ | Local textures, stills and licenses |
 | tests/, screenshots/ | Browser automation and in-engine captures |
@@ -88,10 +95,10 @@ flowchart LR
 
 The build writes a static, relative-path site to **dist/**. Upload that folder’s contents to a static server. GitHub Pages uses [the Actions workflow](.github/workflows/pages.yml) on pushes to main. For a fork, select GitHub Actions under Settings → Pages. No API keys or server application are needed.
 
-The engine batches repeated geometry into instanced draws, caps pixel density, refreshes the shadow map periodically and can reduce resolution under sustained load. On slower GPUs, choose Low or Medium. The frame counter is available in Settings.
+The engine merges static masonry, batches repeated geometry into instanced draws, caps pixel density, refreshes the shadow map periodically and can reduce resolution under sustained load. On slower GPUs, choose Low or Medium to disable the depth pass and sun shadows. Water reflections update near the canal. The static build is approximately 15 MB. The frame counter is available in Settings.
 
 ## Scope and credits
 
-The visual style mixes procedural 3D scenery with cinematic stills. Characters use simplified geometry. Dialogue is text, with selected Telugu lines and English captions. The soundscape uses synthesized effects without narration or a music track. The road and accident are condensed scenes. Flight and the sluice use game physics. Progress is local, and a reload restarts an unfinished loop or flight. Target playtime and performance on low-end hardware remain unverified.
+The visual style mixes procedural 3D scenery with cinematic stills. Characters use simplified geometry. Dialogue is text, with selected Telugu lines and English captions. The soundscape uses synthesized effects without narration or a music track. The road and accident are condensed scenes. Flight and the sluice use game physics. Progress is local, and a reload returns to the last checkpoint. Completed echo recordings remain available on the next loop. Target playtime and performance on low-end hardware remain unverified.
 
 Developed with OpenAI Codex from a supplied story and design brief. AI assistance included programming, dialogue adaptation, artwork and test development. [ASSETS.md](ASSETS.md) lists the generated stills, Poly Haven materials, typography, engine and license notices. Original code is available under the [MIT License](LICENSE). Third-party assets keep their respective terms.

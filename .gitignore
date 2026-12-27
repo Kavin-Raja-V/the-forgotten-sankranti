@@ -4,3 +4,5 @@ dist/
 *.wav
 .qa/
 .env*
+# Local visual iteration captures. Reference and final captures are versioned.
+screenshots/pass*/

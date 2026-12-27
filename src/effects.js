@@ -60,7 +60,7 @@ export function initEffects() {
     new T.Points(
       geo,
       new T.PointsMaterial({
-        size: 0.052,
+        size: 0.032,
         color: 0xffce59,
         transparent: true,
         depthWrite: false,
@@ -91,6 +91,20 @@ export function updateEffects(t, s, mode, line, opt, menu) {
   sparks.position.set(
     ...(burst ? [0.5, 0.2, -27.8] : n === 35 ? [12, 0, -6] : [0, 1, 0]),
   );
+  const embers = sparks.children[0].geometry.attributes.position;
+  if (sparks.visible) {
+    for (let j = 0; j < embers.count; j++) {
+      let h = (t * (0.41 + (j % 11) * 0.034) + j * 0.481) % 2.86;
+      embers.setXYZ(
+        j,
+        Math.cos(j * 7.68 + h) * (0.12 + (j % 9) * 0.083),
+        h - 0.65,
+        Math.sin(j * 2.43 + h * 0.3) * (0.17 + (j % 6) * 0.12),
+      );
+    }
+    embers.needsUpdate = true;
+    sparks.children[0].material.color.set(n === 12 ? 0x56caff : 0xffac4d);
+  }
   sparks.rotation.y = t * 0.37;
   sparks.scale.setScalar(burst ? Math.min(2, 0.41 + elapsed * 0.35) : 1);
   sparks.position.y += Math.sin(t * 1.7) * 0.18;
@@ -113,6 +127,8 @@ export function updateEffects(t, s, mode, line, opt, menu) {
   if (n === 19 && cut && line === 1) {
     if (scene.fog !== water) obj.normalFog = scene.fog;
     scene.fog = water;
+    water.color.set(0x174755);
+    water.density = 0.54;
     document.querySelector("#shade").style.background =
       "radial-gradient(ellipse,#0c718c6b,#031827f7)";
   } else if (scene.fog === water) {
@@ -134,7 +150,7 @@ export function updateEffects(t, s, mode, line, opt, menu) {
       g.scale.setScalar(Math.max(0.72, 1 - elapsed * 0.05));
     });
   } else world.echoes.forEach((g) => g.scale.setScalar(1));
-  if (n === 35 && s.end === 3) {
+  if (n === 35 && s.end === 3 && cut) {
     world.hero.visible = true;
     world.hero.position.set(0, 12 + line * 4, -3);
     world.hero.scale.setScalar(3);

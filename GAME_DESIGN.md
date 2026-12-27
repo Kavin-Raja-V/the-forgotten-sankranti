@@ -14,3 +14,6 @@ The desktop experience has 36 objective states. A conversation can be advanced o
 
 A missed timing window can be retried. The chase restarts at the well. A stroke cannot reuse an edge, and the hint can restart a valid route. R commits a held mechanism or retries a flight. The canal has a sixty-second timer with manual rewind. Resetting without an action preserves existing echoes. The journal, map and pause menu suspend player simulation.
 
+
+## Art and continuity
+A warm ground palette leads into the desaturated Kanuma storm. Red kite paper, terracotta, turmeric, mango leaves and brass recur in clothing, gates and thresholds. The school has a clock and desks, and the home has family pictures, a television, low furniture and a place at the meal. Lamp flames, blue fire and the Muggu are kept separate from the objective diamond. The time loop now stores completed takes when a mechanism is recorded. A reload returns the player to the bridge approach and preserves those takes. Older checkpoints without recordings still start at the same location.

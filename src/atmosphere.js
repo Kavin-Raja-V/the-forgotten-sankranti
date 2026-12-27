@@ -1,3 +1,5 @@
+import { family, breathe, dogLegs } from "./actors.js";
+import { animateElements } from "./elements.js";
 import * as T from "three";
 import {
   V,
@@ -107,10 +109,8 @@ function bujji() {
   for (let s of [-1, 1]) {
     oval(s * 0.093, 0.72, 0.46, 0.028, 0.028, 0.028, 0x110a06, g);
     post(s * 0.12, 0.86, 0.32, 0.09, 0.23, c, g, 0.04).rotation.z = -s * 0.34;
-    for (let z of [-0.23, 0.23])
-      post(s * 0.113, 0.196, z, 0.05, 0.39, c, g, 1.36);
   }
-  rod(V(0, 0.48, -0.31), V(0, 0.74, -0.58), 0.042, c, g);
+  dogLegs(g, c);
   return g;
 }
 export function initWeather() {
@@ -129,7 +129,7 @@ export function initWeather() {
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.normalBias = 0.036;
   sun.shadow.bias = -0.00024;
-  hemi = new T.HemisphereLight(0xffede0, 0x9983a3, 1.54);
+  hemi = new T.HemisphereLight(0xdde8ff, 0xe2ad84, 1.54);
   scene.add(sun, hemi, cam);
   torch = new T.SpotLight(0xffdc9b, 33, 16, 0.57, 0.71);
   cam.add(torch, torch.target);
@@ -182,8 +182,28 @@ export function initWeather() {
     scene.add(p);
     return p;
   };
-  dust = points(910, 0xffde86, 0.048);
-  rain = points(3800, 0xc9e8fc, 0.035);
+  dust = points(490, 0xffde86, 0.028);
+
+  const streaks = new Float32Array(1900 * 6);
+  for (let i = 0; i < streaks.length; i += 6) {
+    let x = rnd() * 24 - 12,
+      y = rnd() * 16,
+      z = rnd() * 24 - 12;
+    streaks.set([x, y, z, x + 0.046, y + 0.235, z], i);
+  }
+
+  const lines = new T.BufferGeometry();
+  lines.setAttribute("position", new T.BufferAttribute(streaks, 3));
+  rain = new T.LineSegments(
+    lines,
+    new T.LineBasicMaterial({
+      color: 0xbcd8de,
+      opacity: 0.325,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  scene.add(rain);
   skyKites = group();
   for (let i = 0; i < 168; i++) {
     let a = group(rnd() * 110 - 55, 10 + rnd() * 39, 18 - rnd() * 92, skyKites);
@@ -217,8 +237,8 @@ export function initWeather() {
   let dark = glow(0x090e19);
   shadow = person(dark, dark);
   shadow.scale.setScalar(0.76);
-  spirit = person(0xaf351c);
-  post(0, 0.54, 0, 0.39, 1, 0xae3917, spirit, 0.55);
+  spirit = family(true);
+  obj.anjali = family(false);
   obj.ravi = person(0x987347);
   post(0, 1.785, 0, 0.181, 0.116, 0x917341, obj.ravi, 1.05);
   oval(0, 1.729, 0.11, 0.16, 0.029, 0.165, 0x221a17, obj.ravi);
@@ -258,13 +278,14 @@ export function weather(t, dt, s, menu, flight) {
     late = n >= 28,
     festive = menu || late || (n >= 13 && n < 20);
   clock.value = t;
+  animateElements(t, obj, storm);
   const uniforms = sky.material.uniforms;
   uniforms.storm.value = +storm;
   sky.position.copy(cam.position);
-  sun.intensity = storm ? 0.45 : festive ? 3.4 : 1.32;
-  hemi.intensity = storm ? 1.08 : festive ? 1.57 : 1.15;
-  scene.fog.color.set(storm ? 0x738695 : festive ? 0xf3b576 : 0xb89886);
-  scene.fog.density = storm ? 0.034 : menu ? 0.021 : 0.018;
+  sun.intensity = storm ? 0.45 : festive ? 3.85 : 2.24;
+  hemi.intensity = storm ? 1.08 : festive ? 1.69 : 1.67;
+  scene.fog.color.set(storm ? 0x546980 : festive ? 0xf3b576 : 0xb89886);
+  scene.fog.density = storm ? 0.028 : menu ? 0.021 : 0.018;
   dust.position.copy(cam.position);
   dust.position.y = -3 + Math.sin(t * 0.45);
   dust.rotation.y = t * 0.024;
@@ -273,8 +294,10 @@ export function weather(t, dt, s, menu, flight) {
     rain.position.copy(cam.position);
     rain.position.y = -0.3;
     let a = rain.geometry.attributes.position;
-    for (let i = 1; i < a.array.length; i += 3)
-      a.array[i] = (16 + a.array[i] - dt * 13) % 16;
+    for (let i = 1; i < a.array.length; i += 6) {
+      a.array[i] = (16 + a.array[i] - dt * 12) % 16;
+      a.array[i + 3] = a.array[i] + 0.235;
+    }
     a.needsUpdate = true;
   }
   skyKites.visible = festive;
@@ -282,12 +305,12 @@ export function weather(t, dt, s, menu, flight) {
   skyKites.rotation.y = Math.sin(t * 0.24) * 0.086;
   hero.visible = menu;
   hero.position.set(
-    3.4 + 0.32 * Math.sin(t * 0.48),
-    5.45 + 0.25 * Math.sin(t * 0.69),
+    2.9 + 0.26 * Math.sin(t * 0.48),
+    5.84 + 0.21 * Math.sin(t * 0.69),
     10.4,
   );
   hero.rotation.set(0.15, -0.38, -0.38 + 0.13 * Math.sin(t * 0.92));
-  hero.scale.setScalar(1.13);
+  hero.scale.setScalar(1.22);
   lead.visible = ring.visible = !!flight;
   chaser.visible = !!flight && !flight.final;
   lead.children[0].material.color.set(flight?.final ? 0xf4120a : 0xffbb1a);
@@ -313,6 +336,7 @@ export function weather(t, dt, s, menu, flight) {
     a.needsUpdate = true;
   }
   obj.ravi.visible = n === 20 || n === 21;
+  obj.ravi.rotation.y = Math.atan2(cam.position.x - 3, cam.position.z + 17);
   obj.watch.visible = n === 8;
   obj.news.visible = n === 13;
   obj.case.visible = n === 21;
@@ -320,14 +344,15 @@ export function weather(t, dt, s, menu, flight) {
   obj.way.visible = n === 0 && !menu;
   obj.watch.rotation.y = t * 0.63;
   obj.news.rotation.z = Math.sin(t) * 0.12;
-  obj.sign[0].visible = n <= 1;
+  obj.sign[0].visible = n <= 1 && !menu;
   obj.sign[1].visible = n > 1 || menu;
   obj.car.visible = !menu && n < 3;
   obj.red.visible = !menu && (n < 10 || n === 28);
   obj.door.rotation.y = n >= 4 ? 1.53 : 0;
   obj.fire.visible = menu || (n >= 12 && n < 20) || n >= 31;
   obj.fireMat.uniforms.blue.value = +(n === 12 && !menu);
-  obj.light.intensity = 29 + 6 * Math.sin(t * 12);
+  obj.light.color.set(n === 12 && !menu ? 0x50bbff : 0xff7024);
+  obj.light.intensity = 38 + 6 * Math.sin(t * 12);
   obj.aura.material.color.set(n === 12 && !menu ? 0x31caff : 0xff8625);
   crowd.visible = !menu && (late || n === 12);
   letters.forEach((a, i) => {
@@ -346,8 +371,11 @@ export function weather(t, dt, s, menu, flight) {
           ? [2, 0, -19]
           : [0.8, 0.68, -13]),
   );
-  spirit.visible = !menu && [6, 11, 12, 20, 28, 29, 34, 35].includes(n);
-  spirit.position.set(
-    ...(n >= 28 ? [12, 0, -5.8] : n === 20 ? [3, 0, -17] : [2, 0, 0.21]),
-  );
+  dog.userData.run();
+  spirit.visible = !menu && ([6, 11, 12].includes(n) || s.end === 0);
+  obj.anjali.visible = !menu && [28, 29, 34, 35].includes(n) && s.end == null;
+  obj.anjali.position.set(12, 0.008, -5.8);
+  breathe(obj.anjali, t);
+  spirit.position.set(...(n >= 28 ? [12, 0, -5.8] : [2.41, 0, 0.61]));
+  breathe(spirit, t);
 }

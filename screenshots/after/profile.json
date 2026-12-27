@@ -1,0 +1,30 @@
+{
+  "menu": {
+    "fps": 66.1,
+    "p95ms": 20.9,
+    "calls": 266,
+    "triangles": 522447,
+    "width": 1366
+  },
+  "entry": {
+    "fps": 80,
+    "p95ms": 20.7,
+    "calls": 266,
+    "triangles": 523005,
+    "width": 1366
+  },
+  "river": {
+    "fps": 102.9,
+    "p95ms": 13.9,
+    "calls": 97,
+    "triangles": 418051,
+    "width": 1366
+  },
+  "rain": {
+    "fps": 74.5,
+    "p95ms": 20.9,
+    "calls": 207,
+    "triangles": 503177,
+    "width": 1366
+  }
+}
