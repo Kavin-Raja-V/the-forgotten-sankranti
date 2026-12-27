@@ -1,0 +1,39 @@
+RUN 2.6 0 Find the way through the tree’s shadow 41fps
+RUN 4.0 1 Read the village sign 75fps
+RUN 6.3 2 Enter Velugupalli 87fps
+RUN 10.2 3 Unlock the ancestral house 85fps
+RUN 15.8 4 Tune the television 76fps
+RUN 17.4 5 Call the dog on the veranda 95fps
+RUN 18.9 6 Meet Ammamma at the pyre 83fps
+RUN 22.4 7 Search the school register 83fps
+RUN 28.0 8 Recover the watch beside the field 78fps
+RUN 35.1 9 Lower the bucket into the well 85fps
+RUN 45.8 10 Open the banyan chest 95fps
+RUN 53.1 11 Offer four keepsakes to the fire 80fps
+RUN 57.0 12 Step into the blue light 81fps
+RUN 58.7 13 Unfold the damaged newspaper 75fps
+RUN 60.5 14 Restore the living Muggu 74fps
+RUN 64.8 15 Take your place at lunch 60fps
+RUN 69.4 16 Climb to the terrace 73fps
+RUN 70.2 17 Challenge the red kite 78fps
+RUN 81.6 18 Follow the torn kite 102fps
+RUN 89.5 19 Jump after Chinni 73fps
+RUN 90.7 20 Speak to the officer 101fps
+RUN 91.1 21 Open the investigation file 76fps
+RUN 92.3 22 Open the sluice in three lives 80fps
+RUN 100.5 23 Read the maintenance report 102fps
+RUN 100.9 24 Call Bujji 97fps
+RUN 101.3 25 Follow the barking to the temple 86fps
+RUN 106.2 26 Face the child 82fps
+RUN 106.6 27 Read Lakshmamma’s diary 77fps
+RUN 114.7 28 Meet the woman beneath the banyan 79fps
+RUN 123.4 29 Read the letters or return to Chinni 46fps
+RUN 158.9 30 Fulfil your promise · Rekindle the fire 32fps
+RUN 162.4 31 Fulfil your promise · Draw the last Muggu 34fps
+RUN 164.4 32 Fulfil your promise · Light the temple lamps 54fps
+RUN 171.2 33 Ring the bell to call the wind 43fps
+RUN 176.3 34 Fulfil your promise · Fly together 37fps
+RUN 190.9 35 Give Chinni your answer 35fps
+RUN 191.5 Playtime 03:11
+RUN 191.5 Frames 12727 median ms 13.9 p95 ms 27.8 max ms 2138.9
+RUN 191.5 Finished 87 pages 23 voiced 12 letters

@@ -95,3 +95,9 @@ Run `npm run test:budget` in Edge. Each fixed camera warms up for 22 frames and 
 | Storm | 491,819 | 384,101 | 21.9% | 67.0 | 68.9 |
 
 Both unthrottled runs reached 144 FPS in all three views. The triangle reduction is consistent. Throttled frame rates varied between runs, with lower values at the entrance and festival street in this sample. The desktop GPU was unchanged. These tests cannot establish low-end device performance. The 15:26 route above is an automated run on the previous revision. First-time human playtime is unmeasured.
+
+### Published release 6f600cf
+
+[The Pages workflow](https://github.com/Kavin-Raja-V/the-forgotten-sankranti/actions/runs/52092157088) succeeded. The public page returned HTTP 200 with the expected index-DfqIp4C-.js bundle. Fresh anonymous Edge sessions verified the game HUD, movement, hints, active playtime across a pause and reload, replay, skip, mute and decoding all 32 audio files. The production preview also passed the controls and timer checks. All 72 ZIP entries matched the local build byte for byte.
+
+The [accelerated traversal](tests/accelerated-results.txt) reached the [hidden ending](screenshots/cinema/accelerated-ending.jpg) in 191.5 seconds. Its on-screen timer read 03:11. The run covered 36 objectives, 12 letters and 87 caption pages. All 23 voiced pages started audio. It advances lines early, so this test measures navigation and cue triggering. It does not measure natural reading time. Frame intervals had a median of 13.9 ms, a 95th percentile of 27.8 ms and a maximum of 2.14 seconds. Hosted checks ran concurrently during part of the route.
