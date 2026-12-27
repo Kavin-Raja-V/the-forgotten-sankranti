@@ -8,6 +8,8 @@
     "build": "vite build --base=./",
     "preview": "vite preview",
     "test": "node tests/play.mjs",
+    "test:sound": "node tests/sound.mjs",
+    "test:timed": "node tests/timed.mjs",
     "test:production": "node tests/production.mjs"
   },
   "dependencies": {

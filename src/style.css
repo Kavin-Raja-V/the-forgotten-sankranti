@@ -570,3 +570,31 @@ footer,
     animation: none !important;
   }
 }
+
+.movie
+  article[data-speaking="true"][data-voiced="true"]
+  small:not(:empty)::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 10px;
+  margin-right: 10px;
+  background:
+    linear-gradient(currentColor 0 0) left center / 2px 45% no-repeat,
+    linear-gradient(currentColor 0 0) center / 2px 100% no-repeat,
+    linear-gradient(currentColor 0 0) right center / 2px 68% no-repeat;
+}
+.loader em,
+.clue {
+  display: block;
+  max-width: min(85vw, 440px);
+  margin: 10px auto;
+  font: italic 18px/1.4 var(--serif);
+  color: #ebc681;
+}
+#prefs label input[type="checkbox"] {
+  accent-color: var(--gold);
+}
+#prefs label:has(input:focus-visible) {
+  color: var(--gold);
+}

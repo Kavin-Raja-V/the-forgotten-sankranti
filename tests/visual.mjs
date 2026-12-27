@@ -35,6 +35,7 @@ try {
     ["temple", 13, 1, -7, 0.08, 0.38],
     ["river", 19, 10, -19, 0.67, -0.09],
     ["fields", 2, 3, 32, -1.5],
+    ["evening", 11, 0, 7, 0, 0.1],
     ["banyan", 10, 6, 1, -0.65, 0.18],
     ["inside", 4, -12, 2.45, 0, -0.07],
     ["rain", 21, -3, 10, -0.24, 0.1],
@@ -42,6 +43,7 @@ try {
     ["well", 9, 9, 8, -0.56, -0.1],
     ["bridge", 19, 0, -24, -1.57, -0.28],
     ["bhogi", 13, -2.6, 3.9, -0.56, -0.05],
+    ["festival", 29, 0, 4, 3.14, -0.07],
     ["letters", 29, 11, -3, -0.28, -0.15],
   ]) {
     let [name] = view;
@@ -52,7 +54,8 @@ try {
           qa.restore({ ...qa.fresh(), n, pos: [x, 0, z], yaw, pitch });
         const tick = () => new Promise((r) => requestAnimationFrame(r));
         for (let i = 0; i < 6; i++) await tick();
-        if (!["menu", "entry", "river", "rain"].includes(name)) return;
+        if (!["menu", "entry", "river", "rain", "festival"].includes(name))
+          return;
         const frames = [],
           calls = [],
           tris = [];
@@ -75,6 +78,7 @@ try {
       },
       view,
     );
+    if (name === "evening") await p.waitForTimeout(3200);
     if (result) {
       report[name] = result;
       console.log(name, result);

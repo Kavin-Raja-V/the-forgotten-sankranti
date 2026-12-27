@@ -1,4 +1,5 @@
-import { family, breathe, dogLegs } from "./actors.js";
+import { articulation } from "./sound.js";
+import { uniform, family, breathe, dogLegs } from "./actors.js";
 import { animateElements } from "./elements.js";
 import * as T from "three";
 import {
@@ -40,80 +41,74 @@ export let sky,
   lead,
   chaser,
   thread;
-export function person(color, skin = 0x80442a) {
-  let p = group();
-  if (!color.isMaterial) {
-    for (let s of [-1, 1]) {
-      oval(0.063 * s, 1.584, 0.146, 0.023, 0.014, 0.017, 0x211513, p);
-      oval(0.149 * s, 1.539, 0.003, 0.029, 0.046, 0.044, skin, p);
-      oval(
-        0.064 * s,
-        1.624,
-        0.149,
-        0.036,
-        0.006,
-        0.008,
-        0x291611,
-        p,
-      ).rotation.z = s * 0.08;
-    }
-    oval(0, 1.548, 0.163, 0.022, 0.035, 0.018, skin, p);
-    oval(0, 1.486, 0.155, 0.037, 0.006, 0.008, 0x502723, p);
-    post(0, 1.39, 0, 0.096, 0.17, skin, p);
-  }
-  oval(0, 1.57, 0, 0.153, 0.21, 0.163, skin, p);
-  oval(
-    0,
-    1.68,
-    -0.022,
-    0.17,
-    0.129,
-    0.171,
-    color.isMaterial ? color : 0x21181a,
-    p,
-  );
-  post(0, 1.09, 0, 0.243, 0.66, color, p, 0.9);
-  for (let s of [-1, 1]) {
-    rod(V(0.188 * s, 1.31, 0), V(0.31 * s, 0.84, 0.08), 0.076, color, p, 0.76);
-    oval(0.31 * s, 0.81, 0.08, 0.069, 0.086, 0.065, skin, p);
-    post(
-      0.104 * s,
-      0.44,
-      0,
-      0.096,
-      0.81,
-      color.isMaterial ? color : 0x362425,
-      p,
-    );
-    oval(
-      0.1 * s,
-      0.07,
-      0.054,
-      0.1,
-      0.068,
-      0.154,
-      color.isMaterial ? color : 0x231713,
-      p,
-    );
-  }
-  return p;
-}
+import { person, festival } from "./villagers.js";
+export { person };
 function bujji() {
   let g = group(),
     c = 0xb86228;
   oval(0, 0.44, 0, 0.18, 0.225, 0.39, c, g);
-  oval(0, 0.68, 0.32, 0.185, 0.205, 0.171, c, g);
-  oval(0, 0.61, 0.46, 0.122, 0.086, 0.129, 0xffdeb0, g);
-  oval(0, 0.65, 0.56, 0.062, 0.047, 0.047, 0x161012, g);
-  post(0, 0.55, 0.29, 0.185, 0.063, 0xde1611, g);
+  oval(0, 0.486, 0.185, 0.166, 0.227, 0.206, c, g);
+  oval(0, 0.458, 0.284, 0.128, 0.184, 0.118, 0xf1cc9b, g);
+  const head = group(0, 0.605, 0.248, g),
+    ears = [];
+  oval(0, 0.066, 0.059, 0.171, 0.173, 0.16, c, head);
+  oval(0, 0.025, 0.181, 0.111, 0.077, 0.14, 0xf1c794, head);
+  oval(0, 0.071, 0.208, 0.08, 0.061, 0.113, c, head);
+  oval(0, 0.042, 0.306, 0.058, 0.04, 0.036, 0x251a16, head);
+  oval(0, -0.009, 0.229, 0.098, 0.013, 0.073, 0x42221b, head);
+  oval(0, -0.028, 0.209, 0.092, 0.026, 0.088, 0xf3cc99, head);
+  post(0, 0.55, 0.254, 0.184, 0.062, 0xc81c16, g, 1, 26).scale.z = 0.174;
+  oval(0, 0.507, 0.43, 0.028, 0.032, 0.008, 0xe5ae47, g);
   for (let s of [-1, 1]) {
-    oval(s * 0.093, 0.72, 0.46, 0.028, 0.028, 0.028, 0x110a06, g);
-    post(s * 0.12, 0.86, 0.32, 0.09, 0.23, c, g, 0.04).rotation.z = -s * 0.34;
+    const ear = group(0.103 * s, 0.176, 0.036, head);
+    ears.push(ear);
+    ear.rotation.z = -s * 0.39;
+    post(0, 0.054, 0, 0.071, 0.17, c, ear, 0.07, 18).scale.z = 0.035;
+    post(0, 0.057, 0.015, 0.046, 0.127, 0x764535, ear, 0.045, 14).scale.z =
+      0.024;
+    oval(s * 0.089, 0.103, 0.181, 0.035, 0.027, 0.022, 0x402119, head);
+    oval(s * 0.088, 0.105, 0.196, 0.021, 0.022, 0.015, 0x150f0c, head);
+    oval(s * 0.088 - 0.006, 0.113, 0.21, 0.005, 0.005, 0.004, 0xfff5de, head);
+    oval(
+      s * 0.098,
+      0.144,
+      0.172,
+      0.031,
+      0.013,
+      0.012,
+      0xe3af73,
+      head,
+    ).rotation.z = -s * 0.24;
+    oval(s * 0.024, 0.047, 0.337, 0.014, 0.009, 0.006, 0x120d0b, head);
   }
-  dogLegs(g, c);
+  dogLegs(g, c, head, ears);
   return g;
 }
+let fill;
+export function pose(t, dt, n, cut, line) {
+  dog.userData.run(dt, n === 24 && cut);
+  shadow.userData.move(t, dt);
+  for (let echo of echoes) echo.userData.move(t, dt);
+  crowd.userData.animate(t, dt);
+  const talking = cut ? 0.34 + 0.29 * Math.sin(t * 15) * Math.sin(t * 4.1) : 0;
+  breathe(spirit, t, dt, [6, 11].includes(n) ? talking : 0);
+  breathe(
+    obj.anjali,
+    t,
+    dt,
+    (n === 28 && line === 2) || n === 29 || (n === 35 && line % 2)
+      ? talking
+      : 0,
+  );
+  breathe(child, t, dt, n === 26 && line === 1 ? talking : 0);
+  breathe(obj.ravi, t, dt, n === 20 ? articulation() : 0);
+  fill.intensity =
+    cut && [5, 6, 10, 11, 20, 24, 26, 28, 29, 34, 35].includes(n) ? 4 : 0;
+}
 export function initWeather() {
+  fill = new T.PointLight(0xffdbb8, 0, 4.8, 2);
+  fill.position.set(-0.72, 0.69, -0.15);
+  cam.add(fill);
   sun = new T.DirectionalLight(0xffcc77, 3);
   sun.position.set(19, 26, -28);
   sun.castShadow = true;
@@ -143,16 +138,22 @@ export function initWeather() {
       uniforms: {
         clouds: { value: M.sky },
         storm: { value: 0 },
+        dusk: { value: 0 },
         light: { value: V(0.32, 0.21, -1).normalize() },
       },
       vertexShader:
         "varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: `varying vec3 d;uniform sampler2D clouds;uniform float storm;uniform vec3 light;
+      fragmentShader: `varying vec3 d;uniform sampler2D clouds;uniform float storm,dusk;uniform vec3 light;
  void main(){vec3 n=normalize(d);float h=max(n.y,0.);vec3 tex=texture2D(clouds,vec2(atan(n.z,n.x)/6.283+.5,asin(h)/3.14159+.5)).rgb;
  float dist=distance(n,light);
  vec3 tint=mix(vec3(1.,.43,.15),vec3(.055,.19,.29),smoothstep(0.,.62,h));
  vec3 col=tint*(.5+tex.r*1.65)+vec3(1.,.48,.11)*(.066/(.024+dist*dist));
  col+=vec3(9.,6.,3.)*(1.-smoothstep(.033,.036,dist));
+ vec3 twilight=mix(vec3(.89,.26,.107),vec3(.016,.047,.13),smoothstep(0.,.36,h));
+ twilight*=.62+tex.r*1.8;
+ float moon=distance(n,normalize(vec3(-.48,.4,-1.)));
+ twilight+=vec3(.53,.7,1.)*(.0018/(.008+moon*moon)+1.-smoothstep(.027,.03,moon));
+ col=mix(col,twilight,dusk);
  gl_FragColor=vec4(mix(col,vec3(.11,.17,.23)*(.35+tex.r),storm),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -239,22 +240,12 @@ export function initWeather() {
   shadow.scale.setScalar(0.76);
   spirit = family(true);
   obj.anjali = family(false);
-  obj.ravi = person(0x987347);
-  post(0, 1.785, 0, 0.181, 0.116, 0x917341, obj.ravi, 1.05);
-  oval(0, 1.729, 0.11, 0.16, 0.029, 0.165, 0x221a17, obj.ravi);
-  post(0, 0.886, 0, 0.258, 0.079, 0x291910, obj.ravi);
-  box(-0.115, 1.25, 0.2, 0.104, 0.053, 0.017, 0xe0be6c, obj.ravi);
-  obj.ravi.position.set(3, 0.54, -17);
-  child = person(0xe79322);
+  obj.ravi = uniform(true);
+  obj.ravi.position.set(3, 0.38, -18.34);
+  child = uniform(false);
   child.scale.setScalar(0.72);
   crowd = group();
-  for (let i = 0; i < 18; i++) {
-    let p = person(pick([0xc46131, 0xfbd36c, 0xe1cfae, 0x28606a]));
-    crowd.add(p);
-    p.position.set(pick([-1, 1]) * (4 + rnd() * 4), 0, 6 + rnd() * 14);
-    p.rotation.y = i * 2;
-  }
-  batch(crowd);
+  festival(crowd);
   for (let i = 0; i < 2; i++) {
     let m = new T.MeshBasicMaterial({
       color: 0x8beafa,
@@ -272,6 +263,9 @@ export function initWeather() {
   );
   halo(0xffbc55, 1.7, obj.collar, 0, 0, 0);
 }
+const duskLight = new T.Color(0x9cbfff),
+  skyLight = new T.Color(0xb4c7ff),
+  duskHaze = new T.Color(0x957069);
 export function weather(t, dt, s, menu, flight) {
   let n = s.n,
     storm = !menu && n >= 20 && n < 28,
@@ -280,11 +274,23 @@ export function weather(t, dt, s, menu, flight) {
   clock.value = t;
   animateElements(t, obj, storm);
   const uniforms = sky.material.uniforms;
+  const target = menu
+    ? 0
+    : ({ 8: 0.48, 9: 0.82, 10: 0.95, 11: 1, 12: 0.66 }[n] ?? 0);
+  const dusk = (uniforms.dusk.value =
+    dt === 0 || storm || menu
+      ? target
+      : T.MathUtils.damp(uniforms.dusk.value, target, 1.35, dt));
   uniforms.storm.value = +storm;
   sky.position.copy(cam.position);
   sun.intensity = storm ? 0.45 : festive ? 3.85 : 2.24;
   hemi.intensity = storm ? 1.08 : festive ? 1.69 : 1.67;
   scene.fog.color.set(storm ? 0x546980 : festive ? 0xf3b576 : 0xb89886);
+  sun.color.set(0xffcc77).lerp(duskLight, dusk);
+  sun.intensity *= 1 - 0.63 * dusk;
+  hemi.color.set(0xdde8ff).lerp(skyLight, dusk);
+  hemi.intensity *= 1 - 0.19 * dusk;
+  scene.fog.color.lerp(duskHaze, dusk);
   scene.fog.density = storm ? 0.028 : menu ? 0.021 : 0.018;
   dust.position.copy(cam.position);
   dust.position.y = -3 + Math.sin(t * 0.45);
@@ -336,7 +342,7 @@ export function weather(t, dt, s, menu, flight) {
     a.needsUpdate = true;
   }
   obj.ravi.visible = n === 20 || n === 21;
-  obj.ravi.rotation.y = Math.atan2(cam.position.x - 3, cam.position.z + 17);
+
   obj.watch.visible = n === 8;
   obj.news.visible = n === 13;
   obj.case.visible = n === 21;
@@ -371,11 +377,10 @@ export function weather(t, dt, s, menu, flight) {
           ? [2, 0, -19]
           : [0.8, 0.68, -13]),
   );
-  dog.userData.run();
+
   spirit.visible = !menu && ([6, 11, 12].includes(n) || s.end === 0);
   obj.anjali.visible = !menu && [28, 29, 34, 35].includes(n) && s.end == null;
   obj.anjali.position.set(12, 0.008, -5.8);
-  breathe(obj.anjali, t);
+
   spirit.position.set(...(n >= 28 ? [12, 0, -5.8] : [2.41, 0, 0.61]));
-  breathe(spirit, t);
 }

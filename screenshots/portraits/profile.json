@@ -1,0 +1,37 @@
+{
+  "menu": {
+    "fps": 73.6,
+    "p95ms": 20.8,
+    "calls": 262,
+    "triangles": 513141,
+    "width": 1366
+  },
+  "entry": {
+    "fps": 84.1,
+    "p95ms": 14,
+    "calls": 261,
+    "triangles": 513529,
+    "width": 1366
+  },
+  "river": {
+    "fps": 111.7,
+    "p95ms": 13.9,
+    "calls": 101,
+    "triangles": 418513,
+    "width": 1366
+  },
+  "rain": {
+    "fps": 81,
+    "p95ms": 14,
+    "calls": 259,
+    "triangles": 534929,
+    "width": 1366
+  },
+  "festival": {
+    "fps": 85.3,
+    "p95ms": 14,
+    "calls": 124,
+    "triangles": 502164,
+    "width": 1366
+  }
+}

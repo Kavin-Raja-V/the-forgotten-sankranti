@@ -45,11 +45,14 @@ let opt = {
   scale: 100,
   shadows: true,
   finishing: true,
+  aa: true,
+  bloom: true,
   sensitivity: 50,
   volume: 68,
   effects: 72,
   ambience: 54,
-  dialog: 56,
+  dialog: 92,
+  music: 44,
   mute: false,
   motion: false,
   flash: false,
@@ -130,6 +133,7 @@ function buttons(parent, list) {
   }
 }
 function show(name, html) {
+  sound.endLine();
   mode = name;
   keys = {};
   drag = false;
@@ -154,6 +158,7 @@ function card(title, html, list, tag = "Velugupalli") {
   buttons($(".actions"), list);
 }
 function menu() {
+  sound.underscore(-1);
   flight = null;
   chase = null;
   loop = null;
@@ -178,7 +183,7 @@ function menu() {
 function credits() {
   card(
     "The Forgotten Sankranti",
-    "<p>మరచిన సంక్రాంతి<br>Set in the Godavari countryside<br><br>Original story & direction · Project brief<br>Design, code & procedural art · Codex<br>Materials & sky · Poly Haven<br>Three.js · Cormorant Garamond · Noto Serif Telugu</p>",
+    "<p>మరచిన సంక్రాంతి<br>Set in the Godavari countryside<br><br>Original story & direction · Project brief<br>Design, code & procedural art · Codex<br>English performances & original score · OpenAI Sound<br>Materials & sky · Poly Haven<br>Three.js · Cormorant Garamond · Noto Serif Telugu</p>",
     [btn("Main menu", menu)],
   );
 }
@@ -200,7 +205,7 @@ function confirmStart(i) {
 function controls(back) {
   card(
     "Controls",
-    "<p>W A S D　 Walk　 ·　 Mouse　 Look<br>Shift　 Sprint　 ·　 C　 Crouch　 ·　 Space　 Jump<br>E / Click　 Interact　 ·　 F　 Lantern<br>Right click　 Inspect　 ·　 Tab　 Objective & hint<br>M　 Map　 ·　 I　 Inventory　 ·　 J　 Journal<br>R　 Reset puzzle or loop　 ·　 Esc　 Pause<br><br>Follow the gold diamond. If mouse capture is unavailable, drag to look or use the arrow keys.</p>",
+    "<p>W A S D　 Walk　 ·　 Mouse　 Look<br>Shift　 Sprint　 ·　 C　 Crouch　 ·　 Space　 Jump<br>E / Click　 Interact　 ·　 F　 Lantern<br>Right click　 Inspect　 ·　 Tab　 Objective & hint<br>M　 Map　 ·　 I　 Inventory　 ·　 J　 Journal<br>R　 Reset puzzle or loop　 ·　 Esc　 Pause<br>V　 Replay a recorded line　 ·　 E　 Next line<br><br>Follow the gold diamond. If mouse capture is unavailable, drag to look or use the arrow keys.</p>",
     [btn("Back", back)],
   );
 }
@@ -217,12 +222,15 @@ function settings(back) {
     quality: "Graphics preset",
     scale: "Render scale",
     shadows: "Sun shadows",
-    finishing: "Contact shadows & colour grading",
+    finishing: "Contact shadows",
+    aa: "Anti-aliasing",
+    bloom: "Bloom",
     sensitivity: "Mouse sensitivity",
     volume: "Master volume",
     ambience: "Ambience",
     effects: "Effects",
-    dialog: "Dialogue cues",
+    dialog: "English voices",
+    music: "Original score",
     mute: "Mute",
     subtitles: "Speaker captions",
     motion: "Reduce camera motion",
@@ -256,6 +264,8 @@ function settings(back) {
         opt.scale = { Low: 55, Medium: 78, High: 100, Ultra: 130 }[el.value];
         opt.shadows = !["Low", "Medium"].includes(el.value);
         opt.finishing = opt.shadows;
+        opt.aa = el.value !== "Low";
+        opt.bloom = opt.shadows;
         settings(back);
       }
       adaptive = 1;
@@ -371,6 +381,8 @@ function pause() {
   ]);
 }
 function play() {
+  sound.endLine();
+  sound.underscore(s.n);
   interact = null;
   mode = "walk";
   hud.hidden = false;
@@ -386,6 +398,7 @@ function resume() {
 function movie(lines, done) {
   let i = 0;
   function next() {
+    sound.endLine();
     if (i >= lines.length) {
       dialogNext = null;
       done();
@@ -401,6 +414,7 @@ function movie(lines, done) {
         body +
         "</p></article>",
     );
+
     let still =
       s.end === 1
         ? 0
@@ -429,11 +443,14 @@ function movie(lines, done) {
     } else sound.tone(227, 0.47, 0.069, 132, true);
     buttons($("article"), [
       btn("Continue　E", next),
+      btn("Replay voice　V", () => sound.perform(body, $("article")), "replay"),
       btn("Skip　Esc", () => {
         dialogNext = null;
         done();
       }),
     ]);
+    $("article .replay").hidden = true;
+    sound.perform(body, $("article"));
     dialogNext = next;
   }
   next();
@@ -447,6 +464,7 @@ const pickups = {
 function begin(i) {
   s = fresh();
   s.n = starts[i];
+  sound.underscore(s.n, true);
   flight = chase = loop = null;
   for (let [id, name] of Object.entries(pickups))
     if (s.n > +id) {
@@ -468,7 +486,10 @@ function begin(i) {
 }
 function restore(data) {
   s = structuredClone(data);
+  sound.underscore(s.n, true);
   pos.fromArray(data.pos || [0, 0, 8]);
+  if ((s.n === 20 || s.n === 21) && blocked(pos.x, pos.z))
+    pos.set(1.8, 0.2, -18.65);
   yaw = data.yaw || 0;
   pitch = data.pitch || 0;
   flight = chase = null;
@@ -496,25 +517,47 @@ function advance() {
   }
 }
 function tell(after = advance) {
+  if (s.n === 3) sound.effect("key", 0.4, -0.14);
+  if (s.n === 33) sound.effect("bronze", 0.62);
   movie(scenes[s.n], after);
+}
+function puzzleHint(message) {
+  const description = document.querySelector("section p");
+  if (!description || description.querySelector(".clue")) return;
+  const hint = document.createElement("span");
+  hint.className = "clue";
+  hint.textContent = message;
+  description.append(hint);
 }
 function quiz(title, text, options, answer, done, extra = false) {
   const again = () =>
     card(
       title,
       "<p>" + text + "</p>",
-      options.map((a, i) =>
-        btn(a, () => {
-          if (i === answer) {
-            sound.bell();
-            done(true);
-          } else if (extra) done(false);
-          else
-            card("Look again", "<p>The memory slips away. " + text + "</p>", [
-              btn("Try again", again),
-            ]);
-        }),
-      ),
+      [
+        ...options.map((a, i) =>
+          btn(a, () => {
+            if (i === answer) {
+              sound.bell();
+              done(true);
+            } else if (extra) done(false);
+            else
+              card("Look again", "<p>The memory slips away. " + text + "</p>", [
+                btn("Try again", again),
+              ]);
+          }),
+        ),
+        btn("Hint", () =>
+          puzzleHint(
+            {
+              7: "Ravi was present. Anjali was excused. Check the last name on the register.",
+              8: "The short hand has just passed four. Three marks five minutes each, then two more.",
+              10: "Rule five was the yearly meeting. Rule four was about parting.",
+            }[s.n],
+          ),
+        ),
+        btn("Leave", play),
+      ],
       "Interactive memory",
     );
   again();
@@ -593,6 +636,11 @@ function rhythm(title, action, done) {
     '<p>Act when the bead crosses the gold centre. <span id="count">0 / 3</span></p><div style="position:relative;background:linear-gradient(90deg,#415366 32%,#e4b451 32% 68%,#415366 68%);height:5px;margin:40px"><span id="bead" style="position:absolute;top:-10px">◆</span></div>',
     [
       btn(action + "　E", pull),
+      btn("Hint", () =>
+        puzzleHint(
+          "Watch the bead for a full swing. Press E once each time it crosses the middle.",
+        ),
+      ),
       btn("Reset", () => rhythm(title, action, done)),
       btn("Leave", () => {
         dialogNext = null;
@@ -629,6 +677,16 @@ function offer(left = Object.values(pickups)) {
             offer(left.filter((v) => v !== a));
           } else offer();
         }),
+      ),
+      btn("Hint", () =>
+        puzzleHint(
+          [
+            "The sound came from a silver ornament.",
+            "Look for the cricket equipment.",
+            "Think of the red paper in the banyan.",
+            "The hands have stayed still for twelve years.",
+          ][i],
+        ),
       ),
       btn("Reset", () => offer()),
       btn("Leave", play),
@@ -678,10 +736,16 @@ function fly() {
       btn(
         "Launch",
         () => {
+          sound.effect("paper", 0.23, 0.35);
           flight = new Flight(s.n === 34);
           play();
         },
         "primary",
+      ),
+      btn("Hint", () =>
+        puzzleHint(
+          "Aim just short of the ring. Release A or D early and let the wind carry the last metre.",
+        ),
       ),
       btn("Back", play),
     ],
@@ -705,13 +769,16 @@ function ending(i) {
   if (!record.wins.includes(i)) record.wins.push(i);
   write("record", record);
   s.end = i;
+  sound.underscore(i === 1 ? 18 : 34, true);
   movie(
     lines.map((line) => [name, line]),
     () => {
       sound.bell();
       card(
         name,
-        "<p>" + award + "</p>",
+        name === award
+          ? "<p>Twelve letters. One watch. A promise kept.</p>"
+          : "<p>" + award + "</p>",
         [
           btn("Credits", credits),
           btn("Choose again", () => {
@@ -788,9 +855,10 @@ function action() {
       fly();
       break;
     case 19:
-      sound.tone(0, 1.5);
+      if (!sound.effect("submerge", 0.7)) sound.tone(0, 1.5);
       tell(() => {
-        pos.set(1, 0, -18);
+        sound.effect("storm", 0.56, 0.22);
+        pos.set(1.8, 0.2, -18.65);
         advance();
       });
       break;
@@ -1073,7 +1141,13 @@ function companions(dt) {
     }
   }
   if (!d.visible) return;
-  if (n === 5) d.position.set(-9, 0.23, 5);
+  if (mode === "movie" && [5, 24].includes(n)) {
+    const aim = n === 24 ? -2.85 : 0.48,
+      diff = aim - d.rotation.y;
+    d.rotation.y +=
+      Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-dt * 5));
+  }
+  if (n === 5) d.position.set(-9, 0.23, 4.53);
   else if (n === 24) d.position.set(0.5, 0.1, -27.8);
   else if (s.end != null) d.position.set(11, 0, -6);
   else if (mode === "walk" && !flight && n !== 17) {
@@ -1093,7 +1167,11 @@ function companions(dt) {
     d.position.y = dist > 0.5 ? Math.abs(Math.sin(t * 9)) * 0.073 : 0;
     if (distance(x, z) < 4 && aim !== n) {
       aim = n;
-      sound.bark();
+      sound.bark(
+        ((d.position.x - pos.x) * Math.cos(yaw) -
+          (d.position.z - pos.z) * Math.sin(yaw)) *
+          0.35,
+      );
     }
   }
 }
@@ -1188,6 +1266,7 @@ window.onkeydown = (e) => {
   if (e.repeat) return;
   if (mode === "movie") {
     if (k === "Escape") $("article button:last-child").click();
+    else if (k === "KeyV") $("article .replay:not([hidden])")?.click();
     else if (["KeyE", "Enter", "Space"].includes(k)) dialogNext?.();
     return;
   }
@@ -1275,12 +1354,21 @@ function frame(now) {
     } else if (n === 29 || n === 28 || n === 34 || (n === 35 && s.end !== 3)) {
       cam.position.set(10.5, 1.62, -3.31);
       cam.lookAt(12, 1.19, -6);
+    } else if (n === 6 || n === 11) {
+      cam.position.set(2.03, 1.54, 2.38);
+      cam.lookAt(2.41, 1.31, 0.61);
+    } else if (n === 26) {
+      cam.position.set(0.15, 1.92, -11.36);
+      cam.lookAt(0.8, 1.61, -13);
     } else if (n === 24) {
-      cam.position.set(0, 1.17, -30.5);
+      cam.position.set(-0.39, 0.97, -29.36);
       cam.lookAt(0.5, 0.58, -27.8);
     } else if (n === 20) {
-      cam.position.set(2.52, 1.88, -14.86);
-      cam.lookAt(3, 2, -17);
+      cam.position.set(1.74, 1.98, -19.38);
+      cam.lookAt(3, 1.76, -18.34);
+    } else if (n === 5) {
+      cam.position.set(-8.14, 1.04, 6.53);
+      cam.lookAt(-9, 0.77, 5);
     } else if (n === 3) {
       cam.position.set(-9, 1.62, 8);
       cam.lookAt(-12, 1.78, 3);
@@ -1315,6 +1403,7 @@ function frame(now) {
     obj.red.rotation.z = 0;
   }
   memoryCamera(mode, s, sceneLine, t, opt.motion);
+  art.pose(t, dt, s.n, mode === "movie", sceneLine);
   // The sun is stationary. Refresh its depth map at a limited rate as actors move.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = lastShadow !== s.n || t - shadowTime > 0.15;
@@ -1322,7 +1411,7 @@ function frame(now) {
     lastShadow = s.n;
     shadowTime = t;
   }
-  renderFrame(opt.finishing);
+  renderFrame(opt);
   requestAnimationFrame(frame);
 }
 async function boot() {
@@ -1330,7 +1419,7 @@ async function boot() {
     let loaded = 0;
     const progress = () => {
       loaded++;
-      $("progress").value = loaded / 30;
+      $("progress").value = loaded / 33;
       $("main p").textContent =
         (loaded < 12
           ? "Preparing the roads"
@@ -1338,7 +1427,7 @@ async function boot() {
             ? "Opening the houses"
             : "Lighting the village") +
         "　" +
-        Math.round((loaded / 30) * 100) +
+        Math.round((loaded / 33) * 100) +
         "%";
     };
     await Promise.all([
@@ -1354,12 +1443,14 @@ async function boot() {
     art.initWeather();
     initEffects();
     setupMemories();
+    $("progress").value = 0.96;
     $("main p").textContent = "Lighting the first morning";
     cam.position.set(-1, 2, 20.6);
     cam.lookAt(-2, 3.34, -5);
     art.weather(0, 0, s, true, false);
     await renderer.compileAsync(scene, cam);
-    renderFrame(opt.finishing);
+    $("progress").value = 1;
+    renderFrame(opt);
     menu();
     if (import.meta.env.DEV)
       window.qa = {

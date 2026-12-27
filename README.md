@@ -18,6 +18,7 @@ Choose **New Game**. Read at your own pace with **E**. Follow the gold diamond a
 | --- | --- |
 | WASD, mouse | Move and look. Arrow keys or drag also turn the camera |
 | Shift, Space, C | Sprint, jump, crouch |
+| V | Replay the current English performance when available |
 | E or left click with captured mouse | Interact |
 | Right click | Inspect a nearby object or see a hint |
 | F | Toggle lantern |
@@ -30,6 +31,9 @@ Choose **New Game**. Read at your own pace with **E**. Follow the gold diamond a
 - **Rooftop flight** — steer with A and D, release line with W and reel with S. Stay in each gold ring briefly and watch the wind and tension indicators.
 - **Echoes** — each minute can leave a recording. Experiment with holding a mechanism and pressing R. A recording repeats the timing of your actions.
 - **Letters** — search for twelve envelopes. Explore earlier clues as well to discover a fourth ending.
+
+![The village square at dusk](screenshots/portraits/evening.jpg)
+![Festival lane](screenshots/portraits/festival.jpg)
 
 ![Living Muggu puzzle](screenshots/muggu.jpg)
 ![Kite flight above Velugupalli](screenshots/flight.jpg)
@@ -52,9 +56,13 @@ npm run build
 npm run preview
 npm test
 npm run test:production
+npm run test:sound
+npm run test:timed
 node tests/visual.mjs after
 node tests/cinematics.mjs
 ```
+
+The timed test finished in **15 min 26 s** with all twelve letters. It starts from New Game with a clean browser profile. It reads captions at 150 words per minute plus a short transition, follows the collision grid, collects all letters and chooses the hidden ending. Follow the objective timestamps in `.qa/timed.log`. Run `node tests/timed.mjs --rehearse` to check navigation with short reading delays. The sound test checks replay, cancellation, mute, browser decoding and legacy saves. Its local listening sample stays under `.qa`.
 
 The two screenshot scripts write the visual regression gallery and cinematic camera checks. [Compare the original and revised village](VISUAL_REVIEW.md).
 
@@ -84,21 +92,21 @@ flowchart LR
 | src/art.js, src/world.js | Materials, meshes, instancing and collision bounds |
 | src/routes.js | Line of sight and navigation grid |
 | src/landscape.js, src/craft.js | Terrain materials, foliage, model loading, carpentry and architectural details |
-| src/actors.js, src/atmosphere.js | People, companion animation, sky and weather |
+| src/actors.js, src/villagers.js, src/atmosphere.js | People, companion animation, sky and weather |
 | src/finish.js, src/elements.js | Contact shadows, colour grading, canal reflections and smoke |
 | src/memories.js, src/effects.js | Cutscene staging, character reveals and memory effects |
 | src/sound.js, src/style.css | Audio and interface |
-| public/ | Local textures, stills and licenses |
+| public/ | Local textures, stills, music, performances, effects and licenses |
 | tests/, screenshots/ | Browser automation and in-engine captures |
 
 ## Delivery and performance
 
 The build writes a static, relative-path site to **dist/**. Upload that folder’s contents to a static server. GitHub Pages uses [the Actions workflow](.github/workflows/pages.yml) on pushes to main. For a fork, select GitHub Actions under Settings → Pages. No API keys or server application are needed.
 
-The engine merges static masonry, batches repeated geometry into instanced draws, caps pixel density, refreshes the shadow map periodically and can reduce resolution under sustained load. On slower GPUs, choose Low or Medium to disable the depth pass and sun shadows. Water reflections update near the canal. The static build is approximately 15 MB. The frame counter is available in Settings.
+The engine merges static masonry, batches repeated geometry into instanced draws, caps pixel density, refreshes the shadow map periodically and can reduce resolution under sustained load. On slower GPUs, choose Low or Medium to disable contact shadows, bloom and sun shadows. Low also disables anti-aliasing. These controls are individually adjustable. Water reflections update near the canal. Audio adds about 3.7 MB to the static build and starts after player input. The frame counter is available in Settings.
 
 ## Scope and credits
 
-The visual style mixes procedural 3D scenery with cinematic stills. Characters use simplified geometry. Dialogue is text, with selected Telugu lines and English captions. The soundscape uses synthesized effects without narration or a music track. The road and accident are condensed scenes. Flight and the sluice use game physics. Progress is local, and a reload returns to the last checkpoint. Completed echo recordings remain available on the next loop. Target playtime and performance on low-end hardware remain unverified.
+The visual style mixes procedural 3D scenery with cinematic stills. Characters are stylized and procedurally animated. Six English performances cover the farmer, Amma and Ravi. The other scenes use captions, including selected Telugu lines with English translations. A three-movement original instrumental score accompanies key events. Settings provide independent music, dialogue, ambience and effects levels. The road and accident are condensed scenes. Flight and the sluice use game physics. Progress is local, and a reload returns to the last checkpoint. Completed echo recordings remain available on the next loop. First-time human playtime and performance on low-end hardware remain unverified.
 
 Developed with OpenAI Codex from a supplied story and design brief. AI assistance included programming, dialogue adaptation, artwork and test development. [ASSETS.md](ASSETS.md) lists the generated stills, Poly Haven materials, typography, engine and license notices. Original code is available under the [MIT License](LICENSE). Third-party assets keep their respective terms.

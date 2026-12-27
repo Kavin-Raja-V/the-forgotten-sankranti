@@ -24,7 +24,7 @@ All rows below use the [Poly Haven CC0 license](https://polyhaven.com/license). 
 
 ## Project artwork
 
-The story and requested Telugu lines come from the supplied game brief. OpenAI image generation produced the four fictional stills in `public/memories.png`. The game selects quadrants of this sheet for memories and the TV. Environment models, kites, characters, shaders and designs are constructed in JavaScript. Web Audio synthesizes the environmental and interaction sounds. No recorded soundtrack or spoken dialogue is included. The additional prop models are credited below. The screenshots are captures of the running game.
+The story and requested Telugu lines come from the supplied game brief. OpenAI image generation produced the four fictional stills in `public/memories.png`. The game selects quadrants of this sheet for memories and the TV. Environment models, kites, characters, shaders and designs are constructed in JavaScript. Web Audio synthesizes the environmental and interaction sounds. The audio revision below adds original recorded cues and speech. The additional prop models are credited below. The screenshots are captures of the running game.
 
 
 ## Village art revision
@@ -44,3 +44,10 @@ The following [Poly Haven CC0](https://polyhaven.com/license) assets need no att
 
 The last four rows use the suffixes `_Diffuse.webp`, `_nor_gl.webp` and `_Rough.webp`. Apply sRGB to diffuse only. Water, GLTFLoader and BufferGeometryUtils use the bundled Three.js MIT license. The muggu vector, cloth, leaves, garlands, water normals and contact shading are original procedural project artwork.
 
+
+## Character and audio revision
+
+- All additional head, body, fabric, dog and crowd geometry and animations are generated in the game. No third-party character meshes or motion captures are required.
+- OpenAI Sound generated the instrumental suite for this project. The edited movements in `public/audio/` are Dawn (42.50 s), Sluice (45.30 s) and Flight (35.15 s). Bamboo flute and plucked strings introduce the village, low strings and drums accompany the investigation, and piano with strings closes the story.
+- OpenAI Sound generated the six English dialogue cues from the existing script. The farmer speaks in `farmer.mp3`, Amma in `amma.mp3`, and Ravi in `register.mp3`, `reply.mp3`, `instructions.mp3` and `vigil.mp3`. The recorded delivery of Ravi’s canal reply has a hesitant opening. The captions retain the complete scripted line.
+- Original Sound effects cover the dog, lock, kite paper, submersion, bronze bell and passing storm. The game mixes them with its procedural soundscape. The game uses local MP3 files, edited for timing, fades and loudness with FFmpeg. The raw generation data and authoring tools are excluded from distribution.

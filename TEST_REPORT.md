@@ -27,7 +27,7 @@ A menu sample showed roughly 530 draw calls including the shadow pass. Updating 
 
 ### Boundaries
 
-No uninterrupted timed human run, auditory quality review, mobile support, multi-browser matrix or minimum GPU certification. Grid reachability does not certify every collision edge. Each test launch has a separate save. The automated harness does not test every wrong answer or wait a full minute for natural expiry.
+No uninterrupted timed human run, mobile support, multi-browser matrix or minimum GPU certification. Grid reachability does not certify every collision edge. Each test launch has a separate save. The automated harness does not test every wrong answer or wait a full minute for natural expiry.
 
 
 ### Hosted release
@@ -41,3 +41,35 @@ No uninterrupted timed human run, auditory quality review, mobile support, multi
 - The cinematic test captured eleven views including the register, accident, officer, Bujji, convergence and final watch. No page or console errors were reported on the completed pass.
 - The development playthrough passed 36 states and four choices after the graphics changes. The loop test now serializes and restores two recordings, advances the clock to 59.99 seconds, crosses expiry, checks that the gate starts closed and then crosses the bridge by simulated movement. This exercises timeout logic without waiting sixty real seconds.
 - Restoring the final checkpoint after a real page reload, changing settings and returning to play passed. The production build and relative-path browser smoke test also passed. The build emitted a large-chunk advisory for Three.js and its loaders. The full static site is approximately 15 MB.
+
+## Character and sound verification
+
+- Edge decoded all 15 packaged MP3s. The sound test tapped the final bus to verify playback and zero output after mute. It checked the farmer’s line through completion and replay, the other five performances, early cancellation, and recovery of old saves at the two affected objectives. A local recording of the farmer over the score was reviewed. Shortened a lock effect to remove an unrelated sound at the tail.
+- The production output measures 18,663,211 bytes, including 3,681,660 bytes of audio. Vite still reports its large JavaScript chunk advisory. The generated JavaScript is about 215 kB gzipped.
+- Character checks cover the veranda, grandmother, temple, Chinni, the officer, Bujji and convergence. See [the captures](VISUAL_REVIEW.md). Character motion uses procedural poses. The speech test verifies playback and cancellation, not phoneme accuracy.
+- One rehearsal was blocked at the investigation file. Arjun’s post-flashback position lay inside a temple pillar, and whether he could escape depended on the length of a frame. The new spawn clears the pillar. The test route also needed to follow the changing goal after each recorded echo and the first row of temple lamps.
+
+
+### Full timed route
+
+**15 min 26 s**, from New Game through the hidden ending. Edge at 1366 × 768, 27 December 2026. [Objective log](tests/timed-results.txt) and [finish screen](screenshots/portraits/timed.jpg). The repeated title in this capture was subsequently fixed in the [final ending card](screenshots/cinema/award.jpg).
+
+The Playwright runner used keyboard, mouse, click and drawing events with read-only position, puzzle and goal telemetry. It traversed all 36 objectives and 12 letters with no warps, save injection, artificial clock steps or dialogue skips. It advanced 87 pages at 150 words per minute plus 750 ms per page and waited for the six spoken lines. It played the timing challenges, chase, seven patterns, both kite flights, two recorded holds, bridge crossing and final rituals. This scripted route knows the answers. It does not measure first-time human completion time.
+
+| Event | Elapsed |
+| --- | --- |
+| Arrival after opening | 01:00 |
+| Well | 03:22 |
+| Living Muggu | 05:00 |
+| Rooftop flight | 06:30 |
+| Sluice | 08:14 |
+| Diary | 09:45 |
+| Letter search | 11:00 |
+| Final flight | 14:00 |
+| Achievement | 15:26 |
+
+62,021 frame intervals had a median of 13.9 ms and a 95th percentile of 27.9 ms. The longest interval was 2.48 seconds. Other Edge tests ran during portions of the traversal. No sustained frame-time guarantee is implied. A separate traversal after the Bujji, crowd, effects and replay changes finished in 192.3 seconds with abbreviated reading delays. Later adjustments covered the ending card, hints, loading screen, dusk and graphics controls.
+
+The [final 45-frame samples](screenshots/portraits/profile.json) measured 73.6 FPS on the menu, 84.1 at entry, 111.7 at the river, 81.0 in rain and 85.3 looking down the festival street. The latter averaged 124 draws, including the animated crowd. Values are specific to this machine and camera.
+
+The release regression also covered a wrong register response, a failed fire offering, reset and clue display, inventory access, the Low and Medium presets and persisted bloom, anti-aliasing and mute settings after reload. All passed.

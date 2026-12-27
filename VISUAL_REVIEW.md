@@ -41,3 +41,17 @@ The entry gained the most from replacing individual stalks and merging masonry. 
 ## Reproduction
 
 Run `node tests/visual.mjs review` after `npm ci` to make another gallery under `screenshots/review`. Run `node tests/cinematics.mjs` to exercise the memory cameras. The latter includes story spoilers. These scripts need installed Edge or a Chrome channel selected with BROWSER. The development controls are omitted from the production build.
+
+## Character revision
+
+| Shot | Previous build | Revised build |
+| --- | --- | --- |
+| Officer in the rain | ![Ravi before](screenshots/portraits/officer-before.jpg) | ![Ravi after](screenshots/cinema/officer.jpg) |
+| Lock house | ![Bujji before](screenshots/portraits/bujji-before.jpg) | ![Bujji after](screenshots/cinema/bujji.jpg) |
+| The last kite | ![Convergence before](screenshots/portraits/merge-before.jpg) | ![Convergence after](screenshots/cinema/merge.jpg) |
+
+Previous captures come from the published aa4a6c9 revision. The new shots use the same story beats with revised staging. The officer comparison includes a change of speaker. The earlier camera placed him against a pillar. Moving him onto the step allowed a side-lit view of the face, cap, shoulder insignia and chest pockets. The old lock house view showed the back of a dog that was running in place. The new shot follows his turn and shows his white muzzle.
+
+[Grandmother](screenshots/cinema/elder.jpg) · [Veranda](screenshots/cinema/veranda.jpg) · [Temple](screenshots/cinema/temple.jpg) · [Chinni](screenshots/cinema/sister.jpg)
+
+The portraits remain stylized. Geometry defines the facial contours, blouse and shirt folds, bangles, glasses and hair. Expressions use a small set of independently animated parts. Lip motion follows recorded amplitude for Ravi’s close-up. Other speaking poses are procedural and do not model phonemes.

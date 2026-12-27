@@ -166,6 +166,10 @@ export async function playStory() {
     skip();
     switch (n) {
       case 7:
+        click("Hint");
+        expect(!!$(".clue"), "Register hint missing");
+        click("Anjali");
+        click("Try again");
         click("Arjun");
         break;
       case 8:
@@ -182,6 +186,10 @@ export async function playStory() {
         click("Never leave");
         break;
       case 11:
+        click("Broken");
+        click("Hint");
+        expect(!!$(".clue"), "Offering hint missing");
+        click("Reset");
         for (let a of ["Silver", "Broken", "Red kite", "Wristwatch"]) click(a);
         skip();
         break;

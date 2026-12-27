@@ -17,3 +17,9 @@ A missed timing window can be retried. The chase restarts at the well. A stroke 
 
 ## Art and continuity
 A warm ground palette leads into the desaturated Kanuma storm. Red kite paper, terracotta, turmeric, mango leaves and brass recur in clothing, gates and thresholds. The school has a clock and desks, and the home has family pictures, a television, low furniture and a place at the meal. Lamp flames, blue fire and the Muggu are kept separate from the objective diamond. The time loop now stores completed takes when a mechanism is recorded. A reload returns the player to the bridge approach and preserves those takes. Older checkpoints without recordings still start at the same location.
+
+## Character performance and sound
+
+The family use articulated faces, hands and fabric over a shaped silhouette. Ravi’s mouth follows the amplitude of his canal reply. Other close shots use procedural expression and breathing. Bujji and the shadow use distance travelled for stride, including turns and stops. The echo rigs replay the player’s recorded transforms. Festival gestures share instanced geometry.
+
+Dawn, Sluice and Flight accompany selected story beats, with stretches of ambience between cues. Six English performances appear across the story. Press V to replay a voiced line. The score drops under speech. Advancing or skipping interrupts the active line, and captions remain readable if audio is unavailable. No external service is contacted during play.

@@ -4,7 +4,8 @@ export const V = (...a) => new T.Vector3(...a);
 export const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(66, 1, 0.045, 240);
 export const renderer = new T.WebGLRenderer({
-  antialias: true,
+  // Multisampling is controlled by the optional scene render target.
+  antialias: false,
   powerPreference: "high-performance",
 });
 document.querySelector("#view").append(renderer.domElement);

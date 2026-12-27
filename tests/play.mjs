@@ -110,7 +110,17 @@ try {
     assert.equal(await page.evaluate(() => qa.state.s.n), 35);
     await page.keyboard.press("Escape");
     await click("Settings");
+    await page.locator("select").selectOption("Low");
+    await page.waitForTimeout(350);
+    const toggle = (name) =>
+      page.locator("label").filter({ hasText: name }).locator("input");
+    assert.equal(await toggle("Bloom").isChecked(), false);
+    await toggle("Bloom").check();
+    await page.waitForTimeout(350);
+    await toggle("Anti-aliasing").check();
+    await page.waitForTimeout(350);
     await page.locator("select").selectOption("Medium");
+    await toggle("Bloom").check();
     await page
       .locator("label")
       .filter({ hasText: "Mute" })
@@ -118,6 +128,18 @@ try {
       .check();
     await click("Back");
     await click("Resume");
+    await page.reload();
+    await click("Settings");
+    assert(await toggle("Bloom").isChecked());
+    assert(await toggle("Anti-aliasing").isChecked());
+    assert(await toggle("Mute").isChecked());
+    await click("Back");
+    await click("Continue");
+    await page.keyboard.press("i");
+    await page
+      .getByRole("heading", { name: "Keepsakes" })
+      .waitFor({ timeout: 3000 });
+    await click("Back");
     console.log(
       "Saved finale reloaded; resume and settings",
       await page.evaluate(
