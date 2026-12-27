@@ -55,3 +55,14 @@ Previous captures come from the published aa4a6c9 revision. The new shots use th
 [Grandmother](screenshots/cinema/elder.jpg) · [Veranda](screenshots/cinema/veranda.jpg) · [Temple](screenshots/cinema/temple.jpg) · [Chinni](screenshots/cinema/sister.jpg)
 
 The portraits remain stylized. Geometry defines the facial contours, blouse and shirt folds, bangles, glasses and hair. Expressions use a small set of independently animated parts. Lip motion follows recorded amplitude for Ravi’s close-up. Other speaking poses are procedural and do not model phonemes.
+
+## Character and kite framing
+
+These Edge captures compare the same dialogue lines from the previous public build (a1b2bbd) and this revision.
+
+| Scene | Previous | Revised |
+| --- | --- | --- |
+| Lakshmamma | ![Previous framing](screenshots/portraits/elder-before.jpg) | ![Revised face, glasses and pallu](screenshots/cinema/elder.jpg) |
+| Chinni | ![Previous framing](screenshots/portraits/sister-before.jpg) | ![Revised framing and kite](screenshots/cinema/sister.jpg) |
+
+Moving closer made the old kite fill the right edge of the frame. Scaling it to Chinni's height and adding the white paper repair makes the inspection clue visible in her scene. The new camera keeps her hands above the captions. Lakshmamma's age lines, silver hair, woven border and jewelry are clearer in the closer view. Both characters still use stylized geometry and procedural eye movement.

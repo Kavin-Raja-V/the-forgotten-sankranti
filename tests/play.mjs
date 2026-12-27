@@ -1,8 +1,24 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { createServer } from "vite";
+import { Playtime } from "../src/playtime.js";
+let stamp = 0;
+const clock = new Playtime(() => stamp);
+clock.set(true, false);
+stamp = 61050;
+clock.set(true, true);
+stamp += 9000;
+clock.set(true, false);
+stamp += 1000;
+clock.set(false, false);
+stamp += 6000;
+assert.equal(clock.display, "01:02");
+clock.reset(clock.ms);
+assert.equal(clock.ms, 62050);
+clock.reset();
+assert.equal(clock.display, "00:00");
 const server = await createServer({
-  server: { host: "127.0.0.1", port: 5188 },
+  server: { host: "127.0.0.1", port: 5188, watch: null, hmr: false },
 });
 await server.listen();
 const browser = await chromium.launch({
@@ -32,7 +48,7 @@ try {
     });
   };
   const click = async (name) =>
-    page.getByRole("button", { name, exact: true }).click({ timeout: 15000 });
+    page.getByRole("button", { name, exact: true }).click({ timeout: 60000 });
   await page.goto(process.env.GAME_URL || server.resolvedUrls.local[0]);
   await page.waitForSelector("nav", { timeout: 75000 });
   if (!process.env.GAME_URL) await shot("menu");
@@ -55,6 +71,28 @@ try {
       window.qa?.state.fps,
     ]),
   );
+  await page.keyboard.press("Escape");
+  await page.getByText(/Play time/).waitFor();
+  const elapsed = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("velu.save")).elapsed);
+  const before = await elapsed();
+  assert(before >= 1000);
+  await page.waitForTimeout(1100);
+  await click("Resume");
+  await page.waitForTimeout(150);
+  await page.keyboard.press("Escape");
+  await page.getByText(/Play time/).waitFor();
+  const after = await elapsed();
+  assert(after > before && after - before < 1000);
+  await page.reload();
+  await page.waitForSelector("nav", { timeout: 75000 });
+  await click("Continue");
+  await page.waitForTimeout(250);
+  await page.keyboard.press("Escape");
+  await page.getByText(/Play time/).waitFor();
+  assert((await elapsed()) > after);
+  await click("Resume");
+  console.log("Playtime, pause and reload passed");
   if (process.env.GALLERY) {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.evaluate(() => qa.menu());
@@ -105,6 +143,7 @@ try {
     );
   if (!process.env.GAME_URL) {
     await page.reload();
+    await page.waitForSelector("nav", { timeout: 75000 });
     await click("Continue");
     await page.waitForFunction(() => window.qa?.state.mode === "walk");
     assert.equal(await page.evaluate(() => qa.state.s.n), 35);
@@ -129,6 +168,7 @@ try {
     await click("Back");
     await click("Resume");
     await page.reload();
+    await page.waitForSelector("nav", { timeout: 75000 });
     await click("Settings");
     assert(await toggle("Bloom").isChecked());
     assert(await toggle("Anti-aliasing").isChecked());

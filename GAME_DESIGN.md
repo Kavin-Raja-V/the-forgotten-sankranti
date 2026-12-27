@@ -22,4 +22,8 @@ A warm ground palette leads into the desaturated Kanuma storm. Red kite paper, t
 
 The family use articulated faces, hands and fabric over a shaped silhouette. Ravi’s mouth follows the amplitude of his canal reply. Other close shots use procedural expression and breathing. Bujji and the shadow use distance travelled for stride, including turns and stops. The echo rigs replay the player’s recorded transforms. Festival gestures share instanced geometry.
 
-Dawn, Sluice and Flight accompany selected story beats, with stretches of ambience between cues. Six English performances appear across the story. Press V to replay a voiced line. The score drops under speech. Advancing or skipping interrupts the active line, and captions remain readable if audio is unavailable. No external service is contacted during play.
+Dawn, Sluice and Flight accompany selected story beats, with stretches of ambience between cues. Six lines belong to the farmer, Amma and Ravi. An English narrator reads 17 other passages, including the seven symbols in the muggu. Press V to replay a voiced line. The score drops under speech. Advancing or skipping interrupts the active line, and captions remain readable if audio is unavailable. No external service is contacted during play.
+
+## Playtime
+
+A run starts with New Game or chapter selection. Dialogue, puzzles, travel and the last choice count towards the time displayed at the ending. The pause screen shows the current time. Hidden tabs and the map, journal, keepsakes and hint screens stop the clock. Continue restores elapsed time from the checkpoint, with a zero default for older saves. The player can try another ending on the same clock. No timing data leaves the browser.

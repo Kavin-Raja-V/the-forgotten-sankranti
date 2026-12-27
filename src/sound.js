@@ -1,3 +1,4 @@
+import { symbols } from "./mechanics.js";
 import { intro, scenes } from "./story.js";
 let ctx, bus, fx, amb, filter, noise, dialog;
 export function settings(o) {
@@ -131,6 +132,17 @@ const score = [
   [34, "flight"],
 ];
 const cast = new Map([
+  [intro[3][1], "photograph"],
+  [scenes[0][0][1], "road"],
+  [scenes[1][0][1], "population"],
+  [scenes[3][0][1], "calendar"],
+  [scenes[12][0][1], "morning"],
+  [scenes[13][0][1], "newspaper"],
+  ...symbols.map((entry, i) => [entry[1], "memory" + i]),
+  [scenes[23][0][1], "report"],
+  [scenes[28][0][1], "envelopes"],
+  [scenes[30][0][1], "warmth"],
+  [scenes[33][0][1], "leaves"],
   [intro[6][1], "farmer"],
   [scenes[7][1][1], "register"],
   [scenes[15][0][1], "amma"],

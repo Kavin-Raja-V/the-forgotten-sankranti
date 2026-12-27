@@ -376,7 +376,55 @@ function canal() {
   obj.gate = box(0, 1.5, -29, 2.55, 3, 0.25, M.wood);
   label("014  •  2014", 0, 1.58, -32.76, 1.7, 0.92, "#faf0c5", "#392710", land);
 }
-export function kite(color, p = scene) {
+function repairedPaper() {
+  return canvas(512, 512, (c) => {
+    // Keep texture grain independent of the village placement seed.
+    let seed = 17;
+    const noise = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const wash = c.createLinearGradient(0, 0, 450, 512);
+    wash.addColorStop(0, "#ff5b36");
+    wash.addColorStop(0.49, "#ca1811");
+    wash.addColorStop(1, "#75131b");
+    c.fillStyle = wash;
+    c.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 23000; i++) {
+      c.fillStyle = noise() > 0.46 ? "#ffa77027" : "#300a152f";
+      c.fillRect(noise() * 512, noise() * 512, noise() * 7 + 1, noise() * 2);
+    }
+    for (const width of [28, 14]) {
+      c.strokeStyle = width === 28 ? "#791514" : "#efaa50";
+      c.lineWidth = width;
+      c.beginPath();
+      c.moveTo(256, 0);
+      c.lineTo(512, 231);
+      c.lineTo(256, 512);
+      c.lineTo(0, 231);
+      c.closePath();
+      c.stroke();
+    }
+    c.fillStyle = "#6926159c";
+    c.fillRect(252, 0, 8, 512);
+    c.fillStyle = "#ffde8b";
+    c.fillRect(254, 0, 3, 512);
+    c.save();
+    c.translate(240, 289);
+    c.rotate(-0.23);
+    c.fillStyle = "#7108048a";
+    c.fillRect(-166, -15, 308, 33);
+    c.fillStyle = "#fae8c4";
+    c.fillRect(-166, -10, 308, 20);
+    c.strokeStyle = "#893922";
+    c.lineWidth = 2;
+    for (let x = -158; x < 138; x += 10) {
+      c.beginPath();
+      c.moveTo(x, -7);
+      c.lineTo(x + 4, 7);
+      c.stroke();
+    }
+    c.restore();
+  });
+}
+export function kite(color, p = scene, repaired = false) {
   let g = group(0, 0, 0, p);
   let cloth = wind(
     mat(color, {
@@ -387,7 +435,19 @@ export function kite(color, p = scene) {
     }),
     0.07,
   );
+  if (repaired) {
+    cloth.color.set(0xffffff);
+    cloth.map = repairedPaper();
+    cloth.emissiveIntensity = 0.035;
+  }
   let geo = new T.BufferGeometry();
+  geo.setAttribute(
+    "uv",
+    new T.Float32BufferAttribute(
+      [0.5, 1, 0, 0.55, 0.5, 0, 1, 0.55, 0.5, 0.54],
+      2,
+    ),
+  );
   geo.setAttribute(
     "position",
     new T.Float32BufferAttribute(
@@ -916,9 +976,14 @@ export function build() {
     halo(0xffaf46, 1.7, p, 0, 0, 0.1);
     letters.push(p);
   }
-  obj.red = kite(0xe51816);
+  obj.red = kite(0xe51816, scene, true);
   obj.red.position.set(13, 2, -5.7);
   ground(land, lights);
   combineMasonry(land);
   batch(land);
+  // These transforms stay fixed. Wind and weather still animate in shaders.
+  land.updateMatrixWorld(true);
+  land.traverse((a) => {
+    a.matrixAutoUpdate = false;
+  });
 }

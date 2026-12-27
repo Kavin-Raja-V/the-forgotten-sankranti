@@ -204,6 +204,19 @@ export function initWeather() {
       depthWrite: false,
     }),
   );
+  // Compute the wrapped foot once per endpoint. Both vertices must reset
+  // together or a streak briefly spans the entire height of the storm.
+  rain.material.onBeforeCompile = (shader) => {
+    shader.uniforms.dropTime = clock;
+    shader.vertexShader =
+      "uniform float dropTime;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+    float tip=float(gl_VertexID%2)*0.235;
+    transformed.y=mod(position.y-tip-mod(dropTime,4.0)*12.0,16.0)+tip;`,
+      );
+  };
   scene.add(rain);
   skyKites = group();
   for (let i = 0; i < 168; i++) {
@@ -299,12 +312,6 @@ export function weather(t, dt, s, menu, flight) {
   if (storm) {
     rain.position.copy(cam.position);
     rain.position.y = -0.3;
-    let a = rain.geometry.attributes.position;
-    for (let i = 1; i < a.array.length; i += 6) {
-      a.array[i] = (16 + a.array[i] - dt * 12) % 16;
-      a.array[i + 3] = a.array[i] + 0.235;
-    }
-    a.needsUpdate = true;
   }
   skyKites.visible = festive;
   skyKites.position.y = Math.sin(t * 0.37) * 1.2;
@@ -353,7 +360,7 @@ export function weather(t, dt, s, menu, flight) {
   obj.sign[0].visible = n <= 1 && !menu;
   obj.sign[1].visible = n > 1 || menu;
   obj.car.visible = !menu && n < 3;
-  obj.red.visible = !menu && (n < 10 || n === 28);
+  obj.red.visible = !menu && (n <= 10 || n === 28);
   obj.door.rotation.y = n >= 4 ? 1.53 : 0;
   obj.fire.visible = menu || (n >= 12 && n < 20) || n >= 31;
   obj.fireMat.uniforms.blue.value = +(n === 12 && !menu);

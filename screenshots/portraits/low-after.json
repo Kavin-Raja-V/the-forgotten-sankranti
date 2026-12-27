@@ -1,0 +1,44 @@
+{
+  "entrance1": {
+    "fps": 144,
+    "p95ms": 7.1,
+    "draws": 248,
+    "triangles": 377412,
+    "width": 751
+  },
+  "crowd1": {
+    "fps": 144,
+    "p95ms": 7,
+    "draws": 100,
+    "triangles": 353692,
+    "width": 751
+  },
+  "rain1": {
+    "fps": 144,
+    "p95ms": 7,
+    "draws": 202,
+    "triangles": 384101,
+    "width": 751
+  },
+  "entrance4": {
+    "fps": 63.4,
+    "p95ms": 20.9,
+    "draws": 248,
+    "triangles": 377412,
+    "width": 751
+  },
+  "crowd4": {
+    "fps": 83.7,
+    "p95ms": 14,
+    "draws": 100,
+    "triangles": 353692,
+    "width": 751
+  },
+  "rain4": {
+    "fps": 68.9,
+    "p95ms": 20.8,
+    "draws": 234,
+    "triangles": 387190,
+    "width": 751
+  }
+}

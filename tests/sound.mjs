@@ -107,6 +107,17 @@ try {
       "reply",
       "instructions",
       "vigil",
+      "photograph",
+      "road",
+      "population",
+      "calendar",
+      "morning",
+      "newspaper",
+      ...Array.from({ length: 7 }, (_, i) => "memory" + i),
+      "report",
+      "envelopes",
+      "warmth",
+      "leaves",
     ]) {
       const bytes = await (await fetch("./audio/" + id + ".mp3")).arrayBuffer();
       const decoded = await probe.ctx.decodeAudioData(bytes);
@@ -119,12 +130,12 @@ try {
   if (!remote) {
     await button("Back").click();
     await button("Resume").click();
-    for (const n of [7, 15, 20, 21, 24]) {
+    for (const n of [0, 1, 3, 7, 12, 13, 15, 20, 21, 23, 24, 28, 30, 33]) {
       await page.evaluate((n) => {
         qa.restore({ ...qa.fresh(), n, pos: [1, 0, -18] });
         qa.showScene();
       }, n);
-      if (n !== 15) await page.keyboard.press("e");
+      if ([7, 20, 21, 24].includes(n)) await page.keyboard.press("e");
       await page.waitForSelector("article[data-voiced=true]");
       await page.waitForFunction(
         async () => (await import("/src/sound.js")).articulation() > 0.06,

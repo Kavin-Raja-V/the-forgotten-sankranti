@@ -51,3 +51,9 @@ The last four rows use the suffixes `_Diffuse.webp`, `_nor_gl.webp` and `_Rough.
 - OpenAI Sound generated the instrumental suite for this project. The edited movements in `public/audio/` are Dawn (42.50 s), Sluice (45.30 s) and Flight (35.15 s). Bamboo flute and plucked strings introduce the village, low strings and drums accompany the investigation, and piano with strings closes the story.
 - OpenAI Sound generated the six English dialogue cues from the existing script. The farmer speaks in `farmer.mp3`, Amma in `amma.mp3`, and Ravi in `register.mp3`, `reply.mp3`, `instructions.mp3` and `vigil.mp3`. The recorded delivery of Ravi’s canal reply has a hesitant opening. The captions retain the complete scripted line.
 - Original Sound effects cover the dog, lock, kite paper, submersion, bronze bell and passing storm. The game mixes them with its procedural soundscape. The game uses local MP3 files, edited for timing, fades and loudness with FFmpeg. The raw generation data and authoring tools are excluded from distribution.
+
+## English narration and revised artwork
+
+OpenAI Sound generated the 17 English narration passages from the game script. The edited MP3s cover the photograph, road, population, calendar, morning, newspaper, seven symbol memories (memory0 through memory6), report, envelopes, warmth and leaves. Each file plays on demand. The spoken delivery varies slightly across the recording.
+
+The repaired kite's paper grain, stitched seam, border and shading are original canvas artwork generated in the browser. The sari pattern, ornaments and hair details are part of the procedural character rigs.

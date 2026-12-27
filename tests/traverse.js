@@ -125,8 +125,12 @@ export async function traverse(fast) {
       const words = $("article p").textContent.trim().split(/\s+/).length;
       pages++;
       await think(750 + words * 400);
-      if (!fast)
-        while ($("article")?.dataset.speaking === "true") await wait(100);
+      // A short rehearsal still waits for a recorded line to start.
+      while (
+        $("article")?.dataset.speaking === "true" &&
+        (!fast || $("article").dataset.voiced !== "true")
+      )
+        await wait(50);
       if ($("article")?.dataset.voiced === "true") spoken++;
       tap();
     }
@@ -251,6 +255,9 @@ export async function traverse(fast) {
       .textContent.includes("The Thirteenth Sankranti")
   )
     throw Error("Ending");
+  const elapsed = $("main").textContent.match(/\d+:\d\d/);
+  if (!elapsed || elapsed[0] === "00:00") throw Error("Missing playtime");
+  log("Playtime", elapsed[0]);
   done = true;
   intervals.sort((a, b) => a - b);
   log(

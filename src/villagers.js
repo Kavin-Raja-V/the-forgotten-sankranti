@@ -175,6 +175,9 @@ export function festival(root) {
   const common = mat(0xffffff);
   rig.traverse((a) => {
     if (!a.isMesh) return;
+    // The parent joints animate. Each costume piece keeps its local transform.
+    a.updateMatrix();
+    a.matrixAutoUpdate = false;
     if (!meshes.has(a.geometry)) meshes.set(a.geometry, []);
     meshes.get(a.geometry).push(a);
   });
@@ -187,8 +190,11 @@ export function festival(root) {
     root.add(draw);
     batches.push({ list, draw });
   }
-  root.userData.animate = (t, dt) => {
-    if (!root.visible) return;
+  let previous = -1;
+  root.userData.animate = (t) => {
+    if (!root.visible || t - previous < 1 / 36) return;
+    const dt = Math.min(0.075, t - previous);
+    previous = t;
     for (let a of actors) a.userData.move(t, dt);
     rig.updateMatrixWorld();
     for (let { list, draw } of batches) {

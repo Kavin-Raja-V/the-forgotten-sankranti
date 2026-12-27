@@ -236,6 +236,7 @@ export function batch(root) {
       inst.setMatrixAt(i, o.matrixWorld.clone().premultiply(inv));
       o.removeFromParent();
     });
+    addDetailVariant(inst);
     root.add(inst);
   }
 }
@@ -294,4 +295,37 @@ export function halo(color, size, p, x, y, z) {
   a.scale.setScalar(size);
   p.add(a);
   return a;
+}
+
+// Swap only shared scenery primitives. Collision, instances, faces and
+// interactive props keep their original transforms on every preset.
+const detailVariants = new Map();
+export function sceneryDetail(low) {
+  for (const [draw, detail] of detailVariants)
+    draw.geometry = low ? detail.coarse : detail.full;
+}
+function addDetailVariant(draw) {
+  const full = draw.geometry,
+    p = full.parameters;
+  if (draw.count < 42 || !p) return;
+  let coarse;
+  if (
+    full.type === "CylinderGeometry" &&
+    p.radialSegments >= 8 &&
+    p.heightSegments === 1
+  ) {
+    coarse = new T.CylinderGeometry(
+      p.radiusTop,
+      p.radiusBottom,
+      p.height,
+      5,
+      1,
+      p.openEnded,
+      p.thetaStart,
+      p.thetaLength,
+    );
+  } else if (full.type === "SphereGeometry" && p.widthSegments === 10) {
+    coarse = new T.SphereGeometry(p.radius, 7, 5);
+  }
+  if (coarse) detailVariants.set(draw, { full, coarse });
 }

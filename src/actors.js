@@ -100,19 +100,54 @@ export function family(elder) {
     0.04,
   );
   // A folded pallu with a contrasting woven border over the left shoulder.
-  const fabric = mat(elder ? 0xe6a065 : 0xe6a022, {
+  const weave = canvas(256, 1024, (ctx) => {
+    ctx.fillStyle = elder ? "#cd6929" : "#efaa34";
+    ctx.fillRect(0, 0, 256, 1024);
+    for (let x of [0, 5, 12, 31, 37, 219, 225, 244, 251, 255]) {
+      ctx.fillStyle = x % 2 ? "#822c24" : "#ffda83";
+      ctx.fillRect(x, 0, 3, 1024);
+    }
+    for (let y = 0; y < 1024; y += 22)
+      for (let x of [23, 233]) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = "#ffdf91";
+        ctx.fillRect(-5, -5, 10, 10);
+        ctx.restore();
+      }
+    for (let i = 0; i < 32; i++)
+      for (let j = 0; j < 4; j++) {
+        ctx.fillStyle = elder ? "#f6af50" : "#a45124";
+        ctx.beginPath();
+        ctx.ellipse(
+          58 + j * 40 + (i % 2) * 18,
+          i * 32,
+          2.5,
+          5,
+          i % 2 ? 0.55 : -0.55,
+          0,
+          7,
+        );
+        ctx.fill();
+      }
+    ctx.fillStyle = "#fff2c926";
+    for (let y = 0; y < 1024; y += 3) ctx.fillRect(0, y, 256, 1);
+  });
+  const fabric = mat(0xffffff, {
+    map: weave,
     side: T.DoubleSide,
     roughness: 0.88,
   });
   const path = new T.CatmullRomCurve3([
     V(-0.19, 0.63, -0.21),
     V(-0.177, 1.2, -0.145),
-    V(-0.152, 1.351, 0.015),
-    V(-0.128, 1.269, 0.161),
-    V(-0.067, 1.185, 0.207),
-    V(0.043, 1.108, 0.18),
-    V(0.141, 1.038, 0.105),
-    V(0.162, 0.969, -0.024),
+    V(-0.146, 1.374, 0.015),
+    V(-0.135, 1.269, 0.158),
+    V(-0.09, 1.164, 0.208),
+    V(0.03, 1.07, 0.185),
+    V(0.143, 1.023, 0.137),
+    V(0.18, 0.965, -0.024),
   ]);
   const drape = new T.PlaneGeometry(1, 1, 16, 52),
     attr = drape.attributes.position;
@@ -120,7 +155,11 @@ export function family(elder) {
     const f = j / 52,
       mid = path.getPoint(f),
       tangent = path.getTangent(f);
-    const across = V(1, f > 0.46 ? 0.98 : 0, f > 0.62 ? -0.68 : 0);
+    const across = V(
+      1,
+      T.MathUtils.smoothstep(f, 0.4, 0.62),
+      -0.42 * T.MathUtils.smoothstep(f, 0.71, 0.91),
+    );
     across.addScaledVector(tangent, -across.dot(tangent)).normalize();
     const normal = across.clone().cross(tangent).normalize();
     for (let i = 0; i <= 16; i++) {
@@ -128,6 +167,14 @@ export function family(elder) {
         .clone()
         .addScaledVector(across, (i - 8) * 0.011)
         .addScaledVector(normal, 0.006 * Math.cos(i * 1.6));
+      if (f > 0.35 && f < 0.92 && q.z > 0) {
+        // Keep the pleats outside the shoulder and the pleated blouse.
+        const bust = Math.exp(-(((q.y - 1.18) / 0.09) ** 2));
+        const surface =
+          (0.144 + 0.064 * bust) *
+          Math.sqrt(Math.max(0, 1 - (q.x / 0.207) ** 2));
+        q.z = Math.max(q.z, surface + 0.005 * Math.cos(i * 1.6));
+      }
       attr.setXYZ(j * 17 + i, ...q);
     }
   }
@@ -154,14 +201,17 @@ export function family(elder) {
   strand(
     p,
     [
-      [-0.085, 1.34, 0.056],
-      [0, 1.185, 0.201],
-      [0.087, 1.34, 0.056],
+      [-0.066, 1.35, 0.104],
+      [-0.053, 1.284, 0.174],
+      [0.007, 1.218, 0.222],
+      [0.071, 1.274, 0.156],
+      [0.079, 1.34, 0.092],
     ],
-    0.008,
+    0.003,
     gold,
   );
-  oval(0, 1.183, 0.205, 0.024, 0.029, 0.008, gold, p);
+  oval(0.007, 1.21, 0.222, 0.018, 0.023, 0.006, gold, p);
+  oval(0.007, 1.21, 0.228, 0.009, 0.013, 0.004, elder ? 0x76261c : 0x174939, p);
   post(0, 1.363, 0, 0.072, 0.144, skin, p);
   const arms = [];
   for (let s of [-1, 1]) {
@@ -293,7 +343,11 @@ function portrait(actor, p, role, skin, hair, arms) {
     const u = xyz.getX(i),
       v = xyz.getY(i),
       w = xyz.getZ(i);
-    const x = u * 0.116 * (1 - 0.16 * Math.max(0, -v)),
+    const x =
+        u *
+        (officer ? 0.123 : boy ? 0.118 : 0.116) *
+        (1 -
+          (elder ? 0.13 : officer ? 0.09 : boy ? 0.2 : 0.25) * Math.max(0, -v)),
       y = (v + 1) * 0.153;
     const bump = (a, b, r, d) =>
       Math.exp(-(((Math.abs(x) - a) / r) ** 2 + ((y - b) / d) ** 2));
@@ -313,9 +367,16 @@ function portrait(actor, p, role, skin, hair, arms) {
           0.018 * bump(0, 0.024, 0.033, 0.022)
         : 0);
     xyz.setXYZ(i, x, y, z);
+    const age = elder
+      ? 0.13 * bump(0.052, 0.109, 0.032, 0.005) +
+        0.18 * bump(0.037 + 0.26 * (0.08 - y), 0.067, 0.005, 0.029) +
+        0.08 * bump(0.023, 0.19, 0.069, 0.004)
+      : 0;
     const shade =
       1 -
-      0.24 * sockets -
+      age -
+      0.032 * Math.sin(i * 73.21) -
+      0.32 * sockets -
       0.08 * bump(0.016, 0.082, 0.023, 0.007) -
       0.08 * bump(0, 0.041, 0.028, 0.008);
     colors.push(
@@ -334,6 +395,7 @@ function portrait(actor, p, role, skin, hair, arms) {
     0,
     shell,
   );
+  const pupils = group(0, 0, 0);
   const eyes = group(0, 0.134, 0, head),
     mouth = group(0, 0.057, 0.133, head);
   const lip = officer ? 0x673829 : 0x8e4337;
@@ -347,8 +409,8 @@ function portrait(actor, p, role, skin, hair, arms) {
     oval(0.107 * s, 0.11, -0.002, 0.019, 0.036, 0.023, skin, shell);
     oval(0.115 * s, 0.111, 0.012, 0.009, 0.023, 0.011, 0x713a28, shell);
     oval(x, 0, 0.115, 0.021, 0.009, 0.01, 0xd8bba0, eyes).rotation.y = s * 0.32;
-    oval(x, 0, 0.124, 0.009, 0.009, 0.004, 0x241714, eyes);
-    oval(x - 0.002, 0.003, 0.128, 0.0022, 0.0022, 0.001, 0xffedd0, eyes);
+    oval(x, 0, 0.124, 0.009, 0.009, 0.004, 0x241714, pupils);
+    oval(x - 0.002, 0.003, 0.128, 0.0022, 0.0022, 0.001, 0xffedd0, pupils);
     strand(
       eyes,
       [
@@ -403,7 +465,48 @@ function portrait(actor, p, role, skin, hair, arms) {
   if (elder)
     rod(V(-0.013, 0.13, 0.149), V(0.013, 0.13, 0.149), 0.0026, gold, shell);
   oval(0, 0.183, -0.05, 0.124, 0.142, 0.108, hair, shell);
-  oval(0, 0.255, -0.016, 0.126, 0.075, 0.132, hair, shell);
+  oval(0, 0.253, -0.02, 0.12, boy ? 0.074 : 0.062, 0.122, hair, shell);
+  if (!officer) {
+    for (let side of [-1, 1])
+      for (let k = 0; k < 15; k++) {
+        const f = k / 15;
+        const tint = elder
+          ? k % 3 === 0
+            ? 0xb1a79b
+            : 0x645752
+          : k % 3 === 0
+            ? 0x372120
+            : 0x1d1919;
+        strand(
+          shell,
+          [
+            [boy ? -0.052 : 0, 0.226 + 0.078 * f, 0.102 - 0.09 * f * f],
+            [side * 0.061, 0.225 + 0.067 * f, 0.102 - 0.07 * f * f],
+            [side * 0.109, 0.188 + 0.058 * f, 0.06 - 0.04 * f],
+            [side * 0.119, 0.15 + 0.052 * f, 0.002],
+            [side * 0.085, 0.133 + 0.041 * f, -0.109],
+          ],
+          0.0036,
+          tint,
+        );
+      }
+  }
+  if (role === "sister") {
+    for (let j = 0; j < 24; j++) {
+      let a = j * 0.263;
+      oval(
+        0.118 * Math.cos(a),
+        0.121 + 0.12 * Math.sin(a),
+        -0.108,
+        0.014,
+        0.015,
+        0.016,
+        j % 4 ? 0xfff2c9 : 0xe8ae45,
+        shell,
+      );
+    }
+    oval(0.019, 0.091, 0.156, 0.004, 0.004, 0.003, gold, shell);
+  }
   if (woman) {
     oval(0, 0.18, 0.132, 0.007, 0.008, 0.003, 0xa31511, shell);
     oval(0, 0.145, -0.159, 0.08, 0.076, 0.082, hair, shell);
@@ -432,7 +535,7 @@ function portrait(actor, p, role, skin, hair, arms) {
           [s * 0.112, 0.147 + f * 0.047, -0.028],
         ],
         0.009,
-        elder && i % 3 === 0
+        elder && i % 4 === 0
           ? 0x97867a
           : i % 2
             ? hair
@@ -450,9 +553,12 @@ function portrait(actor, p, role, skin, hair, arms) {
   }
   batch(shell);
   batch(eyes);
+  batch(pupils);
+  eyes.add(pupils);
   batch(mouth);
   actor.userData.rig = {
     head,
+    pupils,
     eyes,
     mouth,
     arms,
@@ -463,7 +569,8 @@ function portrait(actor, p, role, skin, hair, arms) {
 }
 export function breathe(actor, t, dt, talking = 0) {
   if (!actor.visible) return;
-  const { head, eyes, mouth, arms, p, phase, role } = actor.userData.rig;
+  const { head, pupils, eyes, mouth, arms, p, phase, role } =
+    actor.userData.rig;
   const u = t + phase,
     pos = actor.position,
     target = Math.atan2(cam.position.x - pos.x, cam.position.z - pos.z);
@@ -476,6 +583,12 @@ export function breathe(actor, t, dt, talking = 0) {
     1,
     Math.abs(((u + 0.23 * Math.sin(u * 0.95)) % 3.8) - 1.7) * 10,
   );
+  pupils.position.x +=
+    (0.0025 * Math.tanh(4 * Math.sin(u * 1.48)) -
+      0.002 * Math.cos(u * 0.41) -
+      pupils.position.x) *
+    (1 - Math.exp(-dt * 23));
+  pupils.position.y = -0.002 * Math.max(0, Math.sin(u * 0.91));
   eyes.scale.y = 0.08 + 0.92 * blink;
   head.rotation.set(
     0.033 * Math.sin(u * 1.87) + talking * 0.063,

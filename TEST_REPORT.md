@@ -76,6 +76,22 @@ The release regression also covered a wrong register response, a failed fire off
 
 The [first public deployment of this revision](https://github.com/Kavin-Raja-V/the-forgotten-sankranti/actions/runs/52089467662) returned HTTP 200 and passed the movement and hint checks. A rapid pair of Escape presses during the hosted sound test exposed a race when mouse capture arrived after the pause panel opened. The controller now releases delayed pointer lock outside walk mode. The local sound and production checks passed after the change.
 
-### Final hosted checks
+### Hosted checks for a1b2bbd
 
 [GitHub Actions run 52089928531](https://github.com/Kavin-Raja-V/the-forgotten-sankranti/actions/runs/52089928531) deployed a1b2bbd. Anonymous access to GitHub Pages returned HTTP 200 and the expected index-CsxExSmQ.js bundle. On that site, Edge played and replayed the farmer's warning, skipped into pause, opened Settings without pointer capture, confirmed silent output on mute and decoded all 15 audio assets. A second clean browser session passed the production HUD, movement and hint checks with no development interface. The production ZIP contains 55 files.
+
+## Character, narration and performance update
+
+Edge checked the revised cutscenes, all 36 objectives and all four choices. The playtime checks covered hidden and paused intervals with a controlled clock, then real pause, resume and Continue after reloading in Edge. The local audio test decoded all 32 MP3s and checked playback, replay, cancellation, mute and recovery of older checkpoints. An initial settings test was interrupted by Vite reloading mid-run. The harness now disables watching. The repeat passed.
+
+### Low preset
+
+Run `npm run test:budget` in Edge. Each fixed camera warms up for 22 frames and samples 100 frame intervals at 1366 × 768 with a 751-pixel-wide drawing buffer. The second pass sets the browser's CPU throttling rate to 4. [Previous measurements](screenshots/portraits/low-before.json) and [new measurements](screenshots/portraits/low-after.json) include frame interval percentiles, draws and triangles.
+
+| View | Previous triangles | New triangles | Reduction | 4× CPU slowdown, previous FPS | 4× CPU slowdown, new FPS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Entrance | 485,100 | 377,412 | 22.2% | 64.6 | 63.4 |
+| Festival street | 457,260 | 353,692 | 22.6% | 91.1 | 83.7 |
+| Storm | 491,819 | 384,101 | 21.9% | 67.0 | 68.9 |
+
+Both unthrottled runs reached 144 FPS in all three views. The triangle reduction is consistent. Throttled frame rates varied between runs, with lower values at the entrance and festival street in this sample. The desktop GPU was unchanged. These tests cannot establish low-end device performance. The 15:26 route above is an automated run on the previous revision. First-time human playtime is unmeasured.

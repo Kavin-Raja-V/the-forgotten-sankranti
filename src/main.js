@@ -1,3 +1,4 @@
+import { Playtime } from "./playtime.js";
 import { setupMemories, memoryCamera } from "./memories.js";
 import { renderFrame } from "./finish.js";
 import { resources, weatherGround } from "./landscape.js";
@@ -5,7 +6,7 @@ import "@fontsource/noto-serif-telugu/telugu-600.css";
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-600.css";
 import "./style.css";
-import { scene, cam, renderer, V, load } from "./art.js";
+import { scene, cam, renderer, V, load, sceneryDetail } from "./art.js";
 import { initEffects, updateEffects, inspect } from "./effects.js";
 import { guide, visible } from "./routes.js";
 import { build, blocked, obj, letters } from "./world.js";
@@ -61,6 +62,28 @@ let opt = {
   ...read("options", {}),
 };
 let record = read("record", { max: 0, wins: [] });
+const timer = new Playtime();
+function holdTime() {
+  timer.set(false);
+  // Keep the saved position and puzzle state, even mid-chase or mid-flight.
+  const checkpoint = read("save", null);
+  if (checkpoint && timer.ms)
+    write("save", { ...checkpoint, elapsed: timer.ms });
+}
+document.addEventListener("visibilitychange", () => {
+  timer.set(timer.active);
+  if (document.hidden && timer.active) {
+    holdTime();
+    timer.set(true);
+  }
+});
+window.addEventListener("pagehide", () => {
+  if (timer.active) {
+    holdTime();
+    timer.set(true, true);
+  }
+});
+window.addEventListener("pageshow", () => timer.set(timer.active));
 const fresh = () => ({
   n: 0,
   letters: [],
@@ -102,6 +125,7 @@ function resize() {
   renderer.setSize(innerWidth, innerHeight);
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
+  sceneryDetail(opt.quality === "Low");
   renderer.shadowMap.enabled = opt.shadows;
   sound.settings(opt);
 }
@@ -113,7 +137,14 @@ function toast(msg) {
   toastTimer = setTimeout(() => ($("#toast").textContent = ""), 3900);
 }
 function save() {
-  write("save", { ...s, pos: pos.toArray(), yaw, pitch, tapes: loop?.tapes });
+  write("save", {
+    ...s,
+    elapsed: timer.ms,
+    pos: pos.toArray(),
+    yaw,
+    pitch,
+    tapes: loop?.tapes,
+  });
   record.max = Math.max(record.max, chapter(s.n));
   write("record", record);
 }
@@ -158,6 +189,7 @@ function card(title, html, list, tag = "Velugupalli") {
   buttons($(".actions"), list);
 }
 function menu() {
+  timer.set(false);
   sound.underscore(-1);
   flight = null;
   chase = null;
@@ -277,6 +309,7 @@ function settings(back) {
   }
 }
 function collection(data, back) {
+  if (timer.active) holdTime();
   card(
     "Keepsakes",
     "<p>" +
@@ -299,6 +332,7 @@ function collection(data, back) {
   );
 }
 function journal() {
+  holdTime();
   card(
     "Journal",
     "<p>" + s.log.slice().reverse().join("<br><br>") + "</p>",
@@ -307,6 +341,7 @@ function journal() {
   );
 }
 function map() {
+  holdTime();
   let dots = [
     [-12, 0, "Home"],
     [-13, -13, "School"],
@@ -359,6 +394,7 @@ function map() {
   );
 }
 function hint() {
+  holdTime();
   card(
     tasks[s.n][2],
     "<p>" + tasks[s.n][3] + "</p>",
@@ -371,16 +407,26 @@ function hint() {
   );
 }
 function pause() {
-  card("Paused", "<p>" + tasks[s.n][2] + "</p>", [
-    btn("Resume", resume, "primary"),
-    btn("Hint", hint),
-    btn("Controls", () => controls(pause)),
-    btn("Settings", () => settings(pause)),
-    btn("Restart checkpoint", () => restore(read("save", s))),
-    btn("Main menu", menu),
-  ]);
+  holdTime();
+  card(
+    "Paused",
+    "<p>" +
+      tasks[s.n][2] +
+      "</p><small>Play time　" +
+      timer.display +
+      "</small>",
+    [
+      btn("Resume", resume, "primary"),
+      btn("Hint", hint),
+      btn("Controls", () => controls(pause)),
+      btn("Settings", () => settings(pause)),
+      btn("Restart checkpoint", () => restore(read("save", s))),
+      btn("Main menu", menu),
+    ],
+  );
 }
 function play() {
+  timer.set(true);
   sound.endLine();
   sound.underscore(s.n);
   interact = null;
@@ -462,6 +508,8 @@ const pickups = {
   10: "Red kite",
 };
 function begin(i) {
+  timer.reset();
+  timer.set(true);
   s = fresh();
   s.n = starts[i];
   sound.underscore(s.n, true);
@@ -485,6 +533,8 @@ function begin(i) {
   else play();
 }
 function restore(data) {
+  timer.reset(data.elapsed);
+  timer.set(true);
   s = structuredClone(data);
   sound.underscore(s.n, true);
   pos.fromArray(data.pos || [0, 0, 8]);
@@ -752,6 +802,7 @@ function fly() {
   );
 }
 function choice() {
+  timer.set(true);
   let secret =
     s.letters.length === 12 && s.collar && s.agreement && s.memories === 4;
   card("One last kite", "<p>The thread is warm in my hand.</p>", [
@@ -765,6 +816,7 @@ function choice() {
   ]);
 }
 function ending(i) {
+  timer.set(true);
   const [name, award, ...lines] = endings[i];
   if (!record.wins.includes(i)) record.wins.push(i);
   write("record", record);
@@ -774,6 +826,7 @@ function ending(i) {
     lines.map((line) => [name, line]),
     () => {
       sound.bell();
+      holdTime();
       card(
         name,
         name === award
@@ -786,7 +839,7 @@ function ending(i) {
             choice();
           }),
         ],
-        "Achievement unlocked",
+        "Achievement unlocked　·　" + timer.display,
       );
     },
   );
@@ -977,10 +1030,12 @@ function events() {
     prompt = "Sprint through the lamps　·　Shift";
     interact = null;
   }
-  $("footer").textContent = prompt ? (interact ? "[ E ]　" : "") + prompt : "";
+  const footer = $("footer"),
+    text = prompt ? (interact ? "[ E ]　" : "") + prompt : "";
+  if (footer.textContent !== text) footer.textContent = text;
   let v = V(x, 1.63, z).project(cam);
   let marker = $("#marker");
-  marker.hidden = dist < 1.14;
+  if (marker.hidden !== dist < 1.14) marker.hidden = dist < 1.14;
   marker.style.left =
     limit(v.z > 1 ? (v.x < 0 ? 97 : 3) : 50 + 50 * v.x, 4, 96) + "%";
   marker.style.top = limit(v.z > 1 ? 50 : 50 - 50 * v.y, 18, 78) + "%";
@@ -1320,11 +1375,15 @@ function frame(now) {
     dt = limit(raw, 0, 0.075);
   last = now;
   t += dt;
-  frameRate += 0.04 * (1 / Math.max(0.001, raw) - frameRate);
+  // Smooth the frame time before inverting so fast frames cannot hide stalls.
+  if (raw > 0 && raw < 0.5) frameRate = 1 / (0.96 / frameRate + 0.04 * raw);
   if (now - lastQuality > 6000) {
     lastQuality = now;
     if (frameRate < 27 && adaptive > 0.71) {
-      adaptive -= 0.1;
+      adaptive = Math.max(0.7, adaptive - 0.1);
+      resize();
+    } else if (frameRate > 48 && adaptive < 1) {
+      adaptive = Math.min(1, adaptive + 0.1);
       resize();
     }
   }
@@ -1357,10 +1416,11 @@ function frame(now) {
       cam.position.set(0, 1.68, -30);
       cam.lookAt(0, 1.44, -32.7);
     } else if (n === 29 || n === 28 || n === 34 || (n === 35 && s.end !== 3)) {
-      cam.position.set(10.5, 1.62, -3.31);
-      cam.lookAt(12, 1.19, -6);
+      const close = n === 29 || (n === 28 && sceneLine === 2);
+      cam.position.set(...(close ? [11.25, 1.54, -4.38] : [10.5, 1.62, -3.31]));
+      cam.lookAt(close ? 12.18 : 12, close ? 1.36 : 1.19, -5.8);
     } else if (n === 6 || n === 11) {
-      cam.position.set(2.03, 1.54, 2.38);
+      cam.position.set(2.03, 1.54, 2.07);
       cam.lookAt(2.41, 1.31, 0.61);
     } else if (n === 26) {
       cam.position.set(0.15, 1.92, -11.36);
@@ -1403,9 +1463,10 @@ function frame(now) {
   companions(dt);
   updateEffects(t, s, mode, sceneLine, opt, menuView);
   if (s.n !== 18 || mode !== "movie") {
-    obj.red.position.set(13, 2, -5.7);
-    obj.red.scale.setScalar(1);
-    obj.red.rotation.z = 0;
+    const held = s.n === 28 && mode === "movie";
+    obj.red.position.set(held ? 12.81 : 13, held ? 1.44 : 1.69, -5.7);
+    obj.red.scale.setScalar(held ? 0.36 : 0.57);
+    obj.red.rotation.z = -0.16 + (opt.motion ? 0 : 0.046 * Math.sin(t * 1.8));
   }
   memoryCamera(mode, s, sceneLine, t, opt.motion);
   art.pose(t, dt, s.n, mode === "movie", sceneLine);
@@ -1446,6 +1507,7 @@ async function boot() {
     );
     build();
     art.initWeather();
+    sceneryDetail(opt.quality === "Low");
     initEffects();
     setupMemories();
     $("progress").value = 0.96;
