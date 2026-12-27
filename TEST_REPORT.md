@@ -45,7 +45,7 @@ No uninterrupted timed human run, mobile support, multi-browser matrix or minimu
 ## Character and sound verification
 
 - Edge decoded all 15 packaged MP3s. The sound test tapped the final bus to verify playback and zero output after mute. It checked the farmer’s line through completion and replay, the other five performances, early cancellation, and recovery of old saves at the two affected objectives. A local recording of the farmer over the score was reviewed. Shortened a lock effect to remove an unrelated sound at the tail.
-- The production output measures 18,663,211 bytes, including 3,681,660 bytes of audio. Vite still reports its large JavaScript chunk advisory. The generated JavaScript is about 215 kB gzipped.
+- The production output measures 18,663,253 bytes, including 3,681,660 bytes of audio. Vite still reports its large JavaScript chunk advisory. The generated JavaScript is about 215 kB gzipped.
 - Character checks cover the veranda, grandmother, temple, Chinni, the officer, Bujji and convergence. See [the captures](VISUAL_REVIEW.md). Character motion uses procedural poses. The speech test verifies playback and cancellation, not phoneme accuracy.
 - One rehearsal was blocked at the investigation file. Arjun’s post-flashback position lay inside a temple pillar, and whether he could escape depended on the length of a frame. The new spawn clears the pillar. The test route also needed to follow the changing goal after each recorded echo and the first row of temple lamps.
 
@@ -73,3 +73,5 @@ The Playwright runner used keyboard, mouse, click and drawing events with read-o
 The [final 45-frame samples](screenshots/portraits/profile.json) measured 73.6 FPS on the menu, 84.1 at entry, 111.7 at the river, 81.0 in rain and 85.3 looking down the festival street. The latter averaged 124 draws, including the animated crowd. Values are specific to this machine and camera.
 
 The release regression also covered a wrong register response, a failed fire offering, reset and clue display, inventory access, the Low and Medium presets and persisted bloom, anti-aliasing and mute settings after reload. All passed.
+
+The [first public deployment of this revision](https://github.com/Kavin-Raja-V/the-forgotten-sankranti/actions/runs/52089467662) returned HTTP 200 and passed the movement and hint checks. A rapid pair of Escape presses during the hosted sound test exposed a race when mouse capture arrived after the pause panel opened. The controller now releases delayed pointer lock outside walk mode. The local sound and production checks passed after the change.

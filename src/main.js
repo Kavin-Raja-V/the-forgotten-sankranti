@@ -1253,6 +1253,11 @@ window.oncontextmenu = (e) => e.preventDefault();
 document.onpointerlockchange = () => {
   let was = locked;
   locked = !!document.pointerLockElement;
+  // Capture may finish after the player already opened a menu.
+  if (locked && mode !== "walk") {
+    document.exitPointerLock();
+    return;
+  }
   if (was && !locked && mode === "walk" && document.hasFocus()) pause();
 };
 window.onblur = () => {

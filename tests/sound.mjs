@@ -80,7 +80,8 @@ try {
   await page.waitForSelector("article[data-speaking=true]");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
-  await button("Settings").click();
+  await button("Settings").click({ timeout: 7000 });
+  assert.equal(await page.evaluate(() => document.pointerLockElement), null);
   const input = (name) =>
     page.locator("label").filter({ hasText: name }).locator("input");
   await input("Mute").check();
