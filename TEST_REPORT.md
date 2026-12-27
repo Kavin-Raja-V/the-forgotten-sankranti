@@ -75,3 +75,7 @@ The [final 45-frame samples](screenshots/portraits/profile.json) measured 73.6 F
 The release regression also covered a wrong register response, a failed fire offering, reset and clue display, inventory access, the Low and Medium presets and persisted bloom, anti-aliasing and mute settings after reload. All passed.
 
 The [first public deployment of this revision](https://github.com/Kavin-Raja-V/the-forgotten-sankranti/actions/runs/52089467662) returned HTTP 200 and passed the movement and hint checks. A rapid pair of Escape presses during the hosted sound test exposed a race when mouse capture arrived after the pause panel opened. The controller now releases delayed pointer lock outside walk mode. The local sound and production checks passed after the change.
+
+### Final hosted checks
+
+[GitHub Actions run 52089928531](https://github.com/Kavin-Raja-V/the-forgotten-sankranti/actions/runs/52089928531) deployed a1b2bbd. Anonymous access to GitHub Pages returned HTTP 200 and the expected index-CsxExSmQ.js bundle. On that site, Edge played and replayed the farmer's warning, skipped into pause, opened Settings without pointer capture, confirmed silent output on mute and decoded all 15 audio assets. A second clean browser session passed the production HUD, movement and hint checks with no development interface. The production ZIP contains 55 files.
